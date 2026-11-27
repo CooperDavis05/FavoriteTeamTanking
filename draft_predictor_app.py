@@ -883,38 +883,6 @@ with tab_team:
 
 # ---------------------------------------------------------------- lines & ratings
 with tab_lines:
-    l_weeks = sorted(int(w) for w in probs.week.unique())
-    lw_opts = ["All weeks"] + [f"Week {w}" for w in l_weeks]
-    if st.session_state.get("lines_week") not in lw_opts:
-        st.session_state["lines_week"] = lw_opts[1] if len(lw_opts) > 1 else lw_opts[0]
-    lines_week = st.pills("Week", lw_opts, key="lines_week") or "All weeks"
-    shown_lines = probs if lines_week == "All weeks" else probs[probs.week == int(lines_week.split()[1])]
-    rows = []
-    for g in shown_lines.sort_values(["week", "gameday"]).itertuples():
-        pa = 1 - g.p_home
-        day = pd.to_datetime(g.gameday).strftime("%a %b %d") if pd.notna(g.gameday) else ""
-        sp = f"{g.spread_line:+.1f}" if pd.notna(g.spread_line) else "–"
-        ms = f"{g.model_spread:+.1f}" if pd.notna(g.model_spread) else "–"
-        vi = g.vi_detail if isinstance(g.vi_detail, str) and g.vi_detail else "–"
-        rows.append([
-            ss.td(str(g.week), cls="b"),
-            ss.td(day, sort=str(g.gameday)),
-            ss.team_cell(g.away_team, logo_url(g.away_team), " <span class='m'>@</span> ")
-            + ss.team_cell(g.home_team, logo_url(g.home_team)),
-            ss.td(f"<b>{pct(pa, 0)}</b>", ss.mix(ss.BAD, ss.GOOD, pa), sort=round(pa, 4)),
-            ss.td(f"<b>{pct(g.p_home, 0)}</b>", ss.mix(ss.BAD, ss.GOOD, g.p_home), sort=round(g.p_home, 4)),
-            ss.td(source_html(g.source), sort=g.source), ss.esc(vi), sp, ms,
-        ])
-    html(ss.table(
-        [("Wk", ""), ("Date", ""), ("Game", ""), ("Away win", ""), ("Home win", ""), ("Source", ""),
-         (vi_img() + " ML", "VegasInsider Las Vegas consensus moneyline"), ("nflverse spread", "Home spread"),
-         ("Model spread", "Home spread from the rating model")],
-        rows, title="Win Probabilities for Remaining Games"
-                    + ("" if lines_week == "All weeks" else f" · {lines_week}"),
-        max_height=620, left_cols=(2, 5), sortable=True,
-    ))
-
-    st.write("")
     html(ss.band("Team Ratings", "Set by today's betting markets: near-term game lines blended with season "
                                  "win total, playoff, division, conference and Super Bowl odds"))
     if market.table.empty:
@@ -973,6 +941,38 @@ with tab_lines:
                       f"Model odds from {market.n_sims:,} simulated seasons with the official tiebreakers, "
                       "no picks applied. ") + f" {market.msg}.",
         ))
+
+    st.write("")
+    l_weeks = sorted(int(w) for w in probs.week.unique())
+    lw_opts = ["All weeks"] + [f"Week {w}" for w in l_weeks]
+    if st.session_state.get("lines_week") not in lw_opts:
+        st.session_state["lines_week"] = lw_opts[1] if len(lw_opts) > 1 else lw_opts[0]
+    lines_week = st.pills("Week", lw_opts, key="lines_week") or "All weeks"
+    shown_lines = probs if lines_week == "All weeks" else probs[probs.week == int(lines_week.split()[1])]
+    rows = []
+    for g in shown_lines.sort_values(["week", "gameday"]).itertuples():
+        pa = 1 - g.p_home
+        day = pd.to_datetime(g.gameday).strftime("%a %b %d") if pd.notna(g.gameday) else ""
+        sp = f"{g.spread_line:+.1f}" if pd.notna(g.spread_line) else "–"
+        ms = f"{g.model_spread:+.1f}" if pd.notna(g.model_spread) else "–"
+        vi = g.vi_detail if isinstance(g.vi_detail, str) and g.vi_detail else "–"
+        rows.append([
+            ss.td(str(g.week), cls="b"),
+            ss.td(day, sort=str(g.gameday)),
+            ss.team_cell(g.away_team, logo_url(g.away_team), " <span class='m'>@</span> ")
+            + ss.team_cell(g.home_team, logo_url(g.home_team)),
+            ss.td(f"<b>{pct(pa, 0)}</b>", ss.mix(ss.BAD, ss.GOOD, pa), sort=round(pa, 4)),
+            ss.td(f"<b>{pct(g.p_home, 0)}</b>", ss.mix(ss.BAD, ss.GOOD, g.p_home), sort=round(g.p_home, 4)),
+            ss.td(source_html(g.source), sort=g.source), ss.esc(vi), sp, ms,
+        ])
+    html(ss.table(
+        [("Wk", ""), ("Date", ""), ("Game", ""), ("Away win", ""), ("Home win", ""), ("Source", ""),
+         (vi_img() + " ML", "VegasInsider Las Vegas consensus moneyline"), ("nflverse spread", "Home spread"),
+         ("Model spread", "Home spread from the rating model")],
+        rows, title="Win Probabilities for Remaining Games"
+                    + ("" if lines_week == "All weeks" else f" · {lines_week}"),
+        max_height=620, left_cols=(2, 5), sortable=True,
+    ))
 
 # ---------------------------------------------------------------- about
 with tab_about:
