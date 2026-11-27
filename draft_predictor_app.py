@@ -990,15 +990,14 @@ with tab_about:
                         + ", ".join(str(w) for w in vi_weeks) + "</div>", unsafe_allow_html=True)
         st.markdown("")
         st.markdown(
-            "Each game's win probability comes from the first of these that's available:\n\n"
-            "1. **VegasInsider** Las Vegas consensus moneylines, with the vig removed\n"
-            "2. **nflverse** moneylines, then the nflverse spread\n"
-            f"3. **Rating model**: team ratings set by today's betting markets: game lines plus "
-            f"win total, playoff, division, conference and Super Bowl odds ({market.n_obs} prices, "
+            "Each game's win probability comes from the first in the following order:\n\n"
+            "1. **VegasInsider** Las Vegas consensus moneylines\n"
+            "2. **nflverse** moneylines\n"
+            f"3. **Rating model**: team ratings set by today's betting markets as well as previous near-term game lines."
+            f"(win total, playoff, division, conference and Super Bowl odds contribute to now) ({market.n_obs} prices, "
             f"home field = {ratings.hfa:+.1f} pts)\n\n"
             "The rest of the season is then simulated 1,000+ times, using the official NFL "
-            "tiebreakers for standings, playoffs and draft order (the same rules as the "
-            "nflseedR package, rebuilt in Python)."
+            "tiebreakers for standings, playoffs and draft order (credit to the NFLSeedR Package)."
         )
 
     with lines_col:
@@ -1030,17 +1029,17 @@ with tab_about:
     with m1:
         st.markdown(f"""
 **1. Rate every team: its season rating, adjusted by today's markets.** Each team gets one
-rating, in points versus an average team on a neutral field.
+rating, in points versus an average team on a neutral field. This is then adjusted by curren markets.
 
 **Season rating.** Every played game's closing spread is the market's verdict on the two teams
 (spread ≈ home rating − away rating + home field). The one rating per team that best explains
-all of them ({seasons_txt}, recent weeks counted more) is the team's season rating, and it's also
-where home field comes from.
+all of them ({seasons_txt}, recent weeks counted more) is the team's season rating. Home field is
+fixed at {odds.HFA:+.1f} points (0 at neutral sites).
 
 **Adjusted by today's prices.** Each rating is then moved so the model reproduces, as closely as
 possible, every price VegasInsider lists right now, while staying on a {mr.ANCHOR_SD:g}-point
-leash to the season rating: the further a team moves from it, the more today's prices have to
-justify it. The prices:
+leash to the season rating, basically that for teams to move further, the markets have to be extremely
+confident in that movement. Important components below:
 
 - **Near-term game lines:** home rating − away rating + home field ≈ the line.
 - **Win totals** (each sportsbook's line): the exact chance of going over, worked out game by game
@@ -1049,17 +1048,17 @@ justify it. The prices:
   tiebreakers and the simulated odds are matched to the market's.
 
 The sportsbook margin is removed with the power method: every price on a board is raised to the
-same power so the board adds up to 100% (14 teams for the playoffs). That takes more off long
-shots than favorites, because bettors overpay for long shots and books price them accordingly.
-Stale boards are dropped. Win
+same power so the board adds up to 100% (14 teams for the playoffs). This is done because long shots
+are oftentimes more bet on than favorites, purely by the nature of betting. This reflects in more accurate 
+team ratings (more similar to resources that exist outside of betting markets and intuition). 
+Odds that have not been updated recently enough are dropped. Win
 totals and playoff odds count the most, Super Bowl odds the least. Playoff prices are used
-however small (the nightly fit simulates {market.n_sims:,} seasons, enough to measure odds under
-1%); other prices under 1% aren't. If the futures can't be pulled, the app uses the
-season ratings alone.
+however small (a 12am every night fit simulates {market.n_sims:,} seasons, enough to ensure teams with small odds are included).
 
 Ratings are in points versus an average team on a neutral field. Right now the top-rated team is
 **{best_t}** ({best_r:+.1f}), the lowest is **{worst_t}** ({worst_r:+.1f}), and home field is worth
-**{ratings.hfa:+.1f}** points. All 32 ratings are on the Lines & ratings tab.
+**{ratings.hfa:+.1f}** points (arbitrary, but close to a calculated value of 1.6 using spreads and implied team strength
+ so far this season). You can find all 32 ratings are on the lines & ratings tab of this app.
 """)
     with m2:
         st.markdown(f"""

@@ -30,6 +30,7 @@ BROWSER_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.3
 MARGIN_SD = 13.5          # std. dev. of NFL final margin around the closing spread
 RECENCY_DECAY = 0.90      # weight per week of age when fitting ratings
 RIDGE = 2.0               # shrinks thin-data ratings toward average
+HFA = 1.5                 # home-field edge in points, fixed (neutral sites get 0)
 
 DIVISIONS = {
     "AFC East": ["BUF", "MIA", "NE", "NYJ"], "AFC North": ["BAL", "CIN", "CLE", "PIT"],
@@ -212,7 +213,8 @@ class Ratings:
 
 
 def fit_ratings(sched: pd.DataFrame, prior_sched: pd.DataFrame | None = None) -> Ratings:
-    """Ridge fit of team strength to closing spreads: spread = r_home - r_away + hfa."""
+    """Ridge fit of team strength to closing spreads: spread = r_home - r_away + HFA, with the
+    home-field edge fixed at HFA points."""
     data = sched[(sched["game_type"] == "REG") & sched["spread_line"].notna()].copy()
     now = data["week"].max() if len(data) else 1
     data["w"] = RECENCY_DECAY ** (now - data["week"])
@@ -225,20 +227,19 @@ def fit_ratings(sched: pd.DataFrame, prior_sched: pd.DataFrame | None = None) ->
 
     idx = {t: i for i, t in enumerate(TEAMS)}
     n, k = len(data), len(TEAMS)
-    X = np.zeros((n, k + 1))
+    X = np.zeros((n, k))
     rows = np.arange(n)
     X[rows, data["home_team"].map(idx).to_numpy()] = 1.0
     X[rows, data["away_team"].map(idx).to_numpy()] = -1.0
-    X[:, k] = (data["location"].fillna("Home") != "Neutral").astype(float)
-    y = data["spread_line"].to_numpy(float)
+    home = (data["location"].fillna("Home") != "Neutral").astype(float).to_numpy()
+    y = data["spread_line"].to_numpy(float) - HFA * home      # home field is fixed, not fit
     sw = np.sqrt(data["w"].to_numpy(float))
-    # ridge on team columns only (not on home-field advantage)
-    pen = np.sqrt(RIDGE) * np.eye(k + 1)[:k]
+    pen = np.sqrt(RIDGE) * np.eye(k)
     A = np.vstack([X * sw[:, None], pen])
     b = np.concatenate([y * sw, np.zeros(k)])
     coef, *_ = np.linalg.lstsq(A, b, rcond=None)
-    r = coef[:k] - coef[:k].mean()
-    return Ratings(team=dict(zip(TEAMS, r.round(2))), hfa=float(round(coef[k], 2)),
+    r = coef - coef.mean()
+    return Ratings(team=dict(zip(TEAMS, r.round(2))), hfa=HFA,
                    n_games=n, seasons_used=seasons)
 
 
