@@ -475,28 +475,43 @@ def avg_pick_cell(value: float) -> dict:
     return ss.td(f"<b>{value:.1f}</b>", sort=round(value, 3))
 
 
-# First-round picks that have changed hands (data/traded_picks.csv; edit it when trades happen)
-def load_pick_owners(draft_year: int) -> dict[str, tuple[str, str]]:
-    """original team -> (team that owns its first-round pick, trade note)."""
+# First-round picks that have changed hands (data/traded_picks.csv; edit it when trades happen).
+# A row is either one team's pick ("IND" -> "NYJ") or a pair split by draft position
+# ("GB|DAL" -> "earlier=NYJ;later=DAL": NYJ gets whichever of the two picks comes first).
+def load_pick_trades(draft_year: int) -> pd.DataFrame:
     try:
-        t = pd.read_csv(Path(__file__).with_name("data") / "traded_picks.csv")
-        t = t[(t["draft"] == draft_year) & (t["round"] == 1)]
-        return {o: (w, n if isinstance(n, str) else "") for o, w, n in zip(t.original, t.owner, t.trade)}
+        t = pd.read_csv(Path(__file__).with_name("data") / "traded_picks.csv", dtype=str).fillna("")
+        return t[(t["draft"] == str(draft_year)) & (t["round"] == "1")]
     except Exception:
-        return {}
+        return pd.DataFrame(columns=["original", "owner", "trade"])
 
 
-PICK_OWNERS = load_pick_owners(season + 1)
+PICK_TRADES = load_pick_trades(season + 1)
 
 
-def pick_cell(team: str, logo: str) -> dict:
+def pick_owners(position: dict[str, float]) -> dict[str, tuple[str, str]]:
+    """original team -> (owner, hover text), given each team's projected draft position."""
+    out = {}
+    for r in PICK_TRADES.itertuples():
+        if "|" in r.original:
+            a, b = r.original.split("|")
+            rule = dict(x.split("=") for x in r.owner.split(";"))
+            first, second = sorted((a, b), key=lambda t: position.get(t, 99))
+            for t, side in ((first, "earlier"), (second, "later")):
+                tip = f"{rule[side]} owns the {side} of the {a} and {b} first-round picks"
+                out[t] = (rule[side], tip + (f" ({r.trade})" if r.trade else ""))
+        else:
+            tip = f"{r.owner} owns {r.original}'s first-round pick"
+            out[r.original] = (r.owner, tip + (f" ({r.trade})" if r.trade else ""))
+    return {t: v for t, v in out.items() if v[0] != t}       # a team keeping its own pick: no arrow
+
+
+def pick_cell(team: str, logo: str, owners: dict[str, tuple[str, str]]) -> dict:
     """The team whose record sets the pick, plus an arrow to the team that owns it if traded."""
-    owner = PICK_OWNERS.get(team)
-    if not owner:
+    if team not in owners:
         return ss.td(ss.team_cell(team, logo), sort=team)
-    to, note = owner
-    tip = ss.esc(f"{to} owns {team}'s first-round pick" + (f" ({note})" if note else ""))
-    return ss.td(f"<span title='{tip}' style='white-space:nowrap'>{ss.team_cell(team, logo)}"
+    to, tip = owners[team]
+    return ss.td(f"<span title='{ss.esc(tip)}' style='white-space:nowrap'>{ss.team_cell(team, logo)}"
                  f" <span class='m' style='margin:0 3px'>→</span> {ss.team_cell(to, logo_url(to))}</span>",
                  sort=team)
 
@@ -629,7 +644,7 @@ with tab_games:
                 moved = r.avg_pick - prev_avg.get(r.team) if prev_avg is not None and r.team in prev_avg else None
                 rows.append([
                     ss.td(str(i), cls="b"),
-                    pick_cell(r.team, r.logo),
+                    ss.team_cell(r.team, r.logo),
                     record_cell(r.record, r.win_pct),
                     sos_cell(r.sos),
                     avg_pick_cell(r.avg_pick),
@@ -672,10 +687,11 @@ with tab_games:
 # ---------------------------------------------------------------- draft odds
 with tab_odds:
     rows = []
+    owners = pick_owners(dict(zip(summary.team, summary.avg_pick)))   # pair splits by projected pick
     for r in summary.sort_values("avg_pick").itertuples():
         rows.append([
             ss.td(str(int(r.today)), cls="b", sort=int(r.today)),
-            pick_cell(r.team, r.logo),
+            pick_cell(r.team, r.logo, owners),
             record_cell(r.record, r.win_pct),
             sos_cell(r.sos),
             sos_cell(r.rem_sos),
