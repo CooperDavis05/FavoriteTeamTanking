@@ -928,7 +928,7 @@ with tab_lines:
             rows, sortable=True, left_cols=(1,), max_height=760,
             footnote=("VegasInsider prices with the sportsbook margin removed; median across books. "
                       "VegasInsider has no #1 seed market." if show_mkt else
-                      f"Model odds from {mr.FIT_SIMS:,} simulated seasons with the official tiebreakers, "
+                      f"Model odds from {market.n_sims:,} simulated seasons with the official tiebreakers, "
                       "no picks applied. ") + f" {market.msg}.",
         ))
 
@@ -1006,10 +1006,13 @@ justify it. The prices:
 - **Playoff, division, conference and Super Bowl odds:** the season is simulated with the official
   tiebreakers and the simulated odds are matched to the market's.
 
-Each market is scaled so it adds up to 100% (14 teams for the playoffs), which takes out the
-sportsbook margin without second-guessing the market's prices, and stale boards are dropped. Win
-totals and playoff odds count the most, Super Bowl odds the least. Prices under 1% aren't used:
-the simulation can't measure odds that small. If the futures can't be pulled, the app uses the
+The sportsbook margin is removed with the power method: every price on a board is raised to the
+same power so the board adds up to 100% (14 teams for the playoffs). That takes more off long
+shots than favorites, because bettors overpay for long shots and books price them accordingly.
+Stale boards are dropped. Win
+totals and playoff odds count the most, Super Bowl odds the least. Playoff prices are used
+however small (the nightly fit simulates {market.n_sims:,} seasons, enough to measure odds under
+1%); other prices under 1% aren't. If the futures can't be pulled, the app uses the
 season ratings alone.
 
 Ratings are in points versus an average team on a neutral field. Right now the top-rated team is

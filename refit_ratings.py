@@ -27,7 +27,10 @@ def main() -> int:
     vi_auto, vi_msg = odds.fetch_vegasinsider()
     print(vi_msg)
     try:
-        fit = mr.build_market_fit(sched, spread_ratings, odds.match_to_schedule(vi_auto, sched), records)
+        # nightly: 20,000 seasons, so playoff prices under 1% can be fit too
+        fit = mr.build_market_fit(sched, spread_ratings, odds.match_to_schedule(vi_auto, sched), records,
+                                  sims=mr.NIGHTLY_SIMS, playoff_floor=0.0,
+                                  iters=mr.NIGHTLY_ITERS, verbose=True)
     except Exception as exc:                      # keep the last good file; the app falls back
         print(f"Fit failed, file left as is: {type(exc).__name__}: {exc}")
         return 1

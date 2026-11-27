@@ -41,8 +41,12 @@ SIGMA = {"line": 1.5, "wins": 0.35, "playoffs": 0.35, "div": 0.45, "conf": 0.6, 
 TWO_WAY_MARGIN = 0.045      # assumed book margin on an over/under when only the over is listed
 P_MIN = 0.01                # prices below 1% (or above 99%) are too small for the simulation to measure
 ANCHOR_SD = 3.0             # leash to each team's season rating (from closing spreads), points
-FIT_SIMS = 2500
+FIT_SIMS = 2500              # quick fit (the app's backup when the nightly file is missing)
+NIGHTLY_SIMS = 20000         # the nightly job: enough seasons to measure playoff odds under 1%
 FIT_ITERS = 6
+NIGHTLY_ITERS = 12
+MAX_PULL = 3.0              # cap on any one price's miss, in sigmas (Huber-style), so a
+                            # huge miss on a tiny, noisily-simulated price can't swamp the fit
 
 
 # ---------------------------------------------------------------- odds math
@@ -50,12 +54,20 @@ def american_to_prob(odds: float) -> float:
     return 100 / (odds + 100) if odds > 0 else -odds / (-odds + 100)
 
 
-def normalize(q, total: float = 1.0) -> np.ndarray:
-    """Scale a list of implied probabilities so it adds up to what it must (1 per division,
-    14 playoff spots, ...). Every price shrinks by the same proportion; long shots keep the
-    market's own relative pricing."""
-    q = np.asarray(q, float)
-    return np.clip(q * total / q.sum(), 1e-6, 1 - 1e-6) if q.sum() > 0 else q
+def power_devig(q, total: float = 1.0) -> np.ndarray:
+    """Remove the sportsbook margin with the power method: raise every implied probability to the
+    same power k (> 1), chosen so the board adds up to what it must (1 per division, 14 playoff
+    spots, ...). A small number shrinks proportionally more than a big one when raised to a
+    power, so long shots lose more of their price than favorites - correcting the
+    favorite-longshot bias (bettors overpay for long shots, so books overprice them)."""
+    q = np.clip(np.asarray(q, float), 1e-6, 1 - 1e-6)
+    if q.sum() <= total:                 # no margin to remove (or a thin board): scale up evenly
+        return np.clip(q * total / q.sum(), 1e-6, 1 - 1e-6) if q.sum() > 0 else q
+    lo, hi = 1.0, 50.0                   # sum(q ** k) falls as k rises: bisect for the k that hits it
+    for _ in range(80):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if (q ** k).sum() > total else (lo, k)
+    return q ** ((lo + hi) / 2)
 
 
 def logit(p):
@@ -106,13 +118,13 @@ def fetch_vi_futures() -> tuple[pd.DataFrame, str]:
             continue
         books, rows, second = parse_odds_table(page)
         if key == "wins":
-            # over prices only: assume a standard two-way margin and scale the pair to 100%
+            # over prices only: assume a standard two-way margin, then the power method on the pair
             for team, cells, _ in rows:
                 for book, cell in zip(books, cells):
                     if len(cell) == 2 and cell[0][:1] in "ou":
                         line, q = float(cell[0][1:]), american_to_prob(float(cell[1]))
                         q_over = q if cell[0][0] == "o" else 1 + TWO_WAY_MARGIN - q
-                        p = normalize([q_over, 1 + TWO_WAY_MARGIN - q_over])[0]
+                        p = power_devig([q_over, 1 + TWO_WAY_MARGIN - q_over])[0]
                         out.append(("wins", team, line, book, p))
             continue
         market = key.split("_")[0]
@@ -177,7 +189,7 @@ def fair_futures(fut: pd.DataFrame, records: pd.DataFrame) -> pd.DataFrame:
         lock = [typical.get((key, t), 1.0 if market == "playoffs" and wp.get(t, 0) >= 0.5 else 0.0)
                 for t in off]
         total = (14.0 if market == "playoffs" else 1.0) - sum(q for q in lock if q >= 0.95)
-        p = normalize(qs, total)
+        p = power_devig(qs, total)
         rows += [(market, t, np.nan, book, pi) for t, pi in zip(teams, p)]
     lists = pd.DataFrame(rows, columns=["market", "team", "line", "book", "p"])
     if len(lists):
@@ -204,6 +216,7 @@ class MarketFit:
     markets: pd.DataFrame        # every market price used, with the model's fitted value
     n_obs: int
     msg: str
+    n_sims: int = FIT_SIMS
 
 
 def _win_dist(p: np.ndarray) -> np.ndarray:
@@ -216,7 +229,9 @@ def _win_dist(p: np.ndarray) -> np.ndarray:
 
 
 def fit_market_ratings(sched: pd.DataFrame, probs: pd.DataFrame, base: Ratings,
-                       fair: pd.DataFrame, records: pd.DataFrame, seed: int = 7) -> MarketFit:
+                       fair: pd.DataFrame, records: pd.DataFrame, seed: int = 7,
+                       sims: int = FIT_SIMS, playoff_floor: float = P_MIN,
+                       iters: int = FIT_ITERS, verbose: bool = False) -> MarketFit:
     """probs: remaining_game_probs output (p_home and source per unplayed game)."""
     reg = sched[sched.game_type == "REG"].reset_index(drop=True)
     open_ = reg.result.isna().to_numpy()
@@ -241,7 +256,10 @@ def fit_market_ratings(sched: pd.DataFrame, probs: pd.DataFrame, base: Ratings,
     # ---- observations
     line_obs = [(i, MARGIN_SD * _ppf(p_line[i])) for i in np.where(lined)[0]]
     wins_obs = fair[(fair.market == "wins") & fair.p.between(P_MIN, 1 - P_MIN)]
-    sim_obs = fair[fair.market.isin(["playoffs", "div", "conf", "sb"]) & fair.p.between(P_MIN, 1 - P_MIN)]
+    # playoff prices under 1% are used too when there are enough simulated seasons to measure them
+    floor = np.where(fair.market == "playoffs", playoff_floor, P_MIN)
+    sim_obs = fair[fair.market.isin(["playoffs", "div", "conf", "sb"])
+                   & (fair.p >= floor) & (fair.p <= 1 - P_MIN)]
     wins_now = records.set_index("team").wins
     team_games = [np.where(open_ & ((home == t) | (away == t)))[0] for t in range(E.N)]
 
@@ -265,7 +283,7 @@ def fit_market_ratings(sched: pd.DataFrame, probs: pd.DataFrame, base: Ratings,
 
     # ---- simulation with fixed random numbers
     rng0 = np.random.default_rng(seed)
-    S = FIT_SIMS
+    S = sims
     U = rng0.random((S, len(reg)))
     sim_idx = {"playoffs": 0, "div": 1, "conf": 2, "sb": 3}
 
@@ -322,7 +340,8 @@ def fit_market_ratings(sched: pd.DataFrame, probs: pd.DataFrame, base: Ratings,
     r0 -= r0.mean()
     r = r0.copy()
     eps = 0.05
-    for _ in range(FIT_ITERS):
+    history = []
+    for it in range(iters):
         f0 = exact_part(r)
         Je = np.stack([(exact_part(r + eps * np.eye(E.N)[j]) - f0) / eps for j in range(E.N)], 1)
         fs, Js, _ = sim_part(r)
@@ -330,15 +349,25 @@ def fit_market_ratings(sched: pd.DataFrame, probs: pd.DataFrame, base: Ratings,
         J = np.vstack([Je, Js.reshape(-1, E.N)]) if len(fs) else Je
         sig = np.r_[s_exact, s_sim]
         Jw = J / sig[:, None]
-        resid = (np.r_[y_exact, y_sim] - f) / sig
+        resid = np.clip((np.r_[y_exact, y_sim] - f) / sig, -MAX_PULL, MAX_PULL)
         A = Jw.T @ Jw + np.eye(E.N) / ANCHOR_SD ** 2
         A += 0.1 * np.diag(np.diag(A))                     # Levenberg-Marquardt damping
         step = np.linalg.solve(A, Jw.T @ resid - (r - r0) / ANCHOR_SD ** 2)
         step = np.clip(step, -3, 3)
         r = r + step
         r -= r.mean()
+        history.append(r.copy())
+        if verbose:
+            print(f"  round {it + 1}: biggest move {np.abs(step).max():.2f} pts")
         if np.abs(step).max() < 0.05:
             break
+    # noisy slopes on tiny simulated prices can leave the last rounds bouncing around the answer;
+    # averaging the last few rounds (Polyak averaging) cancels the back-and-forth
+    if len(history) >= 8:
+        r = np.mean(history[len(history) // 2:], axis=0)
+        r -= r.mean()
+        if verbose:
+            print(f"  averaged rounds {len(history) // 2 + 1}-{len(history)}")
 
     # ---- final model values for the table
     fs, _, P = sim_part(r, need_jac=False)
@@ -376,7 +405,7 @@ def fit_market_ratings(sched: pd.DataFrame, probs: pd.DataFrame, base: Ratings,
     table = table.sort_values("rating", ascending=False).reset_index(drop=True)
     ratings = Ratings(team=dict(zip(E.TEAMS, np.round(r, 2))), hfa=hfa, n_games=len(used),
                       seasons_used=base.seasons_used)
-    return MarketFit(ratings=ratings, table=table, markets=used, n_obs=len(used),
+    return MarketFit(ratings=ratings, table=table, markets=used, n_obs=len(used), n_sims=S,
                      msg=f"{len(line_obs)} game lines, {len(wins_obs)} win-total lines, "
                          f"{len(sim_obs)} playoff/division/conference/Super Bowl prices")
 
@@ -408,7 +437,9 @@ def _ppf(p: float) -> float:
 
 # ---------------------------------------------------------------- run, save, load
 def build_market_fit(sched: pd.DataFrame, spread_ratings: Ratings, vi_lines: pd.DataFrame,
-                     records: pd.DataFrame) -> MarketFit:
+                     records: pd.DataFrame, sims: int = FIT_SIMS,
+                     playoff_floor: float = P_MIN, iters: int = FIT_ITERS,
+                     verbose: bool = False) -> MarketFit:
     """Pull the futures and fit. vi_lines: this week's VegasInsider game lines, already matched
     to the schedule (odds.match_to_schedule). Raises if no futures prices could be read."""
     from odds_and_schedule import remaining_game_probs
@@ -417,7 +448,8 @@ def build_market_fit(sched: pd.DataFrame, spread_ratings: Ratings, vi_lines: pd.
     if fair.empty:
         raise ValueError("no futures prices found")
     line_probs = remaining_game_probs(sched, spread_ratings, vi_lines)
-    fit = fit_market_ratings(sched, line_probs, spread_ratings, fair, records)
+    fit = fit_market_ratings(sched, line_probs, spread_ratings, fair, records, sims=sims,
+                             playoff_floor=playoff_floor, iters=iters, verbose=verbose)
     fit.msg = f"{fut_msg} · fit to {fit.msg}"
     return fit
 
@@ -431,7 +463,7 @@ def save_fit(fit: MarketFit, path) -> None:
         "fitted_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "ratings": {"team": {k: float(v) for k, v in r.team.items()}, "hfa": float(r.hfa),
                     "n_games": int(r.n_games), "seasons_used": [int(x) for x in r.seasons_used]},
-        "n_obs": int(fit.n_obs), "msg": fit.msg,
+        "n_obs": int(fit.n_obs), "n_sims": int(fit.n_sims), "msg": fit.msg,
         "table": json.loads(fit.table.to_json(orient="records")),
         "markets": json.loads(fit.markets.to_json(orient="records")),
     }
@@ -455,7 +487,7 @@ def load_fit(path, max_age_hours: float = 6.0) -> tuple[MarketFit, dt.datetime] 
         fit = MarketFit(ratings=Ratings(team=r["team"], hfa=r["hfa"], n_games=r["n_games"],
                                         seasons_used=r["seasons_used"]),
                         table=pd.DataFrame(doc["table"]), markets=pd.DataFrame(doc["markets"]),
-                        n_obs=doc["n_obs"], msg=doc["msg"])
+                        n_obs=doc["n_obs"], msg=doc["msg"], n_sims=doc.get("n_sims", FIT_SIMS))
         return fit, at
     except Exception:
         return None
