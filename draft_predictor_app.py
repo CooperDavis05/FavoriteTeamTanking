@@ -18,6 +18,7 @@ import streamlit as st
 
 import odds_and_schedule as odds
 import scout_style as ss
+import market_ratings as mr
 import season_simulator as simulator
 
 st.set_page_config(page_title="Is Your Favorite Team Tanking Yet?", page_icon=":material/sports_football:", layout="wide")
@@ -94,19 +95,40 @@ SNAPSHOT_DIR = Path(__file__).resolve().parent / ".sim_cache"
 
 
 # ---------------------------------------------------------------- data (cached)
-@st.cache_data(ttl=1800, show_spinner="Pulling schedule and live betting lines…")
-def load_everything(season: int | None):
+MARKET_FILE = Path(__file__).with_name("data") / "market_ratings.json"
+
+
+@st.cache_data(ttl=1800, show_spinner="Pulling schedule and betting lines…")
+def load_everything(season: int | None, ratings_file_mtime: float = 0.0):
+    """ratings_file_mtime is only part of the cache key: a new ratings file means a fresh load."""
     sched = odds.load_schedule(season)
     season = int(sched["season"].iloc[0])
     try:
         prev = odds.load_schedule(season - 1)
     except Exception:
         prev = None
-    ratings = odds.fit_ratings(sched, prev)
+    spread_ratings = odds.fit_ratings(sched, prev)
     vi_auto, vi_msg = odds.fetch_vegasinsider()
     records = odds.team_records(sched)
+    # team strength from today's markets: season rating adjusted by near-term game lines + win
+    # total, playoff, division, conference and Super Bowl futures. A GitHub job refits it daily at
+    # midnight Eastern into data/market_ratings.json; fit here only if that file is missing or
+    # more than 30 hours old (a missed run), and fall back to the season (spread-only) ratings
+    # if that fails too.
+    saved = mr.load_fit(MARKET_FILE, max_age_hours=30)
+    if saved:
+        market, fitted_at = saved
+        market.msg += f" · refit {fitted_at.astimezone().strftime('%b %d, %I:%M %p')}"
+    else:
+        try:
+            market = mr.build_market_fit(sched, spread_ratings, odds.match_to_schedule(vi_auto, sched), records)
+        except Exception as exc:
+            market = mr.MarketFit(ratings=spread_ratings, table=pd.DataFrame(), markets=pd.DataFrame(),
+                                  n_obs=0, msg=f"Futures unavailable ({type(exc).__name__}); "
+                                               "using season ratings from closing spreads")
+    ratings = market.ratings
     pulled_at = dt.datetime.now().strftime("%b %d, %I:%M %p")
-    return sched, ratings, vi_auto, vi_msg, records, pulled_at
+    return sched, ratings, spread_ratings, market, vi_auto, vi_msg, records, pulled_at
 
 
 @st.cache_data(show_spinner=False, max_entries=50)
@@ -151,8 +173,9 @@ def _scout_altair_theme():
 alt.theme.register("scout", enable=True)(_scout_altair_theme)
 
 try:
-    sched, ratings, vi_auto, vi_msg, records, pulled_at = load_everything(
-        None)   # always the current season
+    sched, ratings, spread_ratings, market, vi_auto, vi_msg, records, pulled_at = load_everything(
+        None,   # always the current season
+        MARKET_FILE.stat().st_mtime if MARKET_FILE.exists() else 0.0)
 except Exception as exc:
     st.error(f"Couldn't load the schedule from nflverse: {exc}")
     st.stop()
@@ -717,15 +740,13 @@ with tab_team:
     games_of = pd.concat([reg_all.home_team, reg_all.away_team]).value_counts()
     sos_den = float(sum(meets[o] * games_of[o] for o in meets.index))
 
-    # where SOS stands now (played games + your picks) and where it's projected to finish:
-    # each undecided game adds its expected winner's meetings, weighted by the win chance
+    # projected final SOS: wins already in (played games + your picks) plus each undecided
+    # game's expected winner's meetings, weighted by the win chance
     done = simulator._with_picks(sched, picks)
     done = done[done.result.notna()]
     won = pd.concat([done.home_team[done.result > 0], done.away_team[done.result < 0]]).value_counts()
     tied = pd.concat([done.home_team[done.result == 0], done.away_team[done.result == 0]]).value_counts()
-    played_n = pd.concat([done.home_team, done.away_team]).value_counts()
     opp_wins = sum(m * (won.get(o, 0) + 0.5 * tied.get(o, 0)) for o, m in meets.items())
-    opp_played = sum(m * played_n.get(o, 0) for o, m in meets.items())
 
     left = probs[~probs.game_id.isin(picks)]
     guide = pd.DataFrame({"week": left.week, "away_team": left.away_team, "home_team": left.home_team,
@@ -744,7 +765,6 @@ with tab_team:
         -(guide.m_home - guide.m_away).abs()) / sos_den
     # predicted SOS change: the SOS this game adds, weighted by each side's chance of winning
     guide["sos_pred"] = (guide.p_home * guide.m_home + (1 - guide.p_home) * guide.m_away) / sos_den
-    sos_now = opp_wins / opp_played if opp_played else float("nan")
     sos_proj = (opp_wins + guide.sos_pred.sum() * sos_den) / sos_den
     guide["sort"] = np.where(guide.own, 1.0, guide.sos_change.abs())
     guide = guide.sort_values(["sort", "week"], ascending=[False, True])
@@ -756,9 +776,9 @@ with tab_team:
     wk_opts = ["All weeks"] + [f"Week {w}" for w in g_weeks]
     if st.session_state.get("root_week") not in wk_opts:
         st.session_state["root_week"] = wk_opts[1] if len(wk_opts) > 1 else wk_opts[0]
-    sos_txt = lambda v: f"{v:.3f}".replace("0.", ".", 1) if v == v else "–"
-    st.caption(f"{team}'s full-schedule opponents so far: **{sos_txt(sos_now)}** · projected final SOS: "
-               f"**{sos_txt(sos_proj)}** (each undecided game weighted by its win chance)")
+    sos_txt = lambda v: f"{v:.3f}".replace("0.", ".", 1)
+    st.caption(f"{team}'s projected final SOS: **{sos_txt(sos_proj)}** "
+               "(each undecided game weighted by its win chance)")
     rc1, rc2 = st.columns([3, 1.2], vertical_alignment="bottom")
     root_week = rc1.pills("Week", wk_opts, key="root_week") or "All weeks"
     others_only = rc2.toggle("Other teams' games only", key="root_others",
@@ -853,21 +873,64 @@ with tab_lines:
     ))
 
     st.write("")
-    html(ss.band("Team Ratings", "Points better than an average team on a neutral field, "
-                                 "fit to closing spreads (recent weeks weighted more)"))
-    rt = pd.DataFrame({"team": list(ratings.team), "rating": list(ratings.team.values())})
-    rt = rt.sort_values("rating", ascending=False)
-    rt["side"] = rt.rating.map(lambda x: "Above average" if x >= 0 else "Below average")
-    st.altair_chart(
-        alt.Chart(rt).mark_bar(stroke="#888888", strokeWidth=0.5)
-        .encode(x=alt.X("rating:Q", title="Rating (pts)"),
-                y=alt.Y("team:N", sort=None, title=None, axis=alt.Axis(labelFontWeight=700)),
-                color=alt.Color("side:N", scale=alt.Scale(domain=["Above average", "Below average"],
-                                                          range=["#7FC4BC", "#F4A3AC"]), legend=None),
-                tooltip=[alt.Tooltip("team:N", title="Team"), alt.Tooltip("rating:Q", format="+.1f", title="Rating")])
-        .properties(height=32 * 18),
-        width="stretch", theme=None,
-    )
+    html(ss.band("Team Ratings", "Set by today's betting markets: near-term game lines blended with season "
+                                 "win total, playoff, division, conference and Super Bowl odds"))
+    if market.table.empty:
+        st.caption(market.msg)
+    else:
+        show_mkt = st.toggle("Show VegasInsider implied odds", key="show_mkt",
+                             help="Swap the model's numbers for the market's own (margin removed), "
+                                  "to see how closely the ratings reproduce them.")
+        tbl = market.table.merge(records[["team", "record", "win_pct"]], on="team", how="left")
+        lo, hi = tbl.rating_pct.min(), tbl.rating_pct.max()
+
+        def odds_txt(p):
+            if pd.isna(p):
+                return ss.td("<span class='m'>–</span>", sort=-1)
+            txt = "&lt;1%" if p < 0.005 else ("&gt;99%" if p > 0.995 else pct(p, 0))
+            return ss.td(txt if 0.005 <= p else f"<span class='m'>{txt}</span>", sort=round(p, 4))
+
+        rows = []
+        for i, r in enumerate(tbl.itertuples(), start=1):
+            t = (r.rating_pct - lo) / max(hi - lo, 1e-9)
+            bar = (f"<div style='display:flex;align-items:center;gap:8px;justify-content:flex-end'>"
+                   f"<div style='width:90px;height:9px;border-radius:5px;background:rgba(128,128,128,.18)'>"
+                   f"<div style='width:{max(t, 0.03) * 100:.0f}%;height:100%;border-radius:5px;"
+                   f"background:{ss.mix('#E57373', '#4DB6AC', t)}'></div></div><b>{100 * r.rating_pct:.1f}</b></div>")
+            chg = 100 * (r.rating_pct - odds.spread_prob(r.spread_rating))
+            chg_txt = "<span class='m'>0.0</span>" if abs(chg) < 0.05 else f"{chg:+.1f}"
+            if show_mkt:
+                wins = (ss.td(f"o{r.mkt_wins_line:g} <span class='m'>{pct(r.mkt_wins_over, 0)}</span>",
+                              sort=r.mkt_wins_line) if pd.notna(r.mkt_wins_line)
+                        else ss.td("<span class='m'>–</span>", sort=-1))
+                probs_cells = [odds_txt(r.mkt_playoffs), odds_txt(r.mkt_div), odds_txt(np.nan),
+                               odds_txt(r.mkt_conf), odds_txt(r.mkt_sb)]
+            else:
+                wins = ss.td(f"{r.exp_wins:.1f}", sort=round(r.exp_wins, 2))
+                probs_cells = [odds_txt(r.playoffs), odds_txt(r.div), odds_txt(r.seed1),
+                               odds_txt(r.conf), odds_txt(r.sb)]
+            rows.append([
+                ss.td(str(i), cls="b"), ss.team_cell(r.team, logo_url(r.team)),
+                ss.td(bar, sort=round(r.rating_pct, 4)), ss.td(chg_txt, sort=round(chg, 2)),
+                ss.td(ss.esc(r.record), sort=round(r.win_pct, 4)),
+                ss.td(f"{100 * r.sched:.1f}", sort=round(r.sched, 4)), wins, *probs_cells,
+            ])
+        html(ss.table(
+            [("#", ""), ("Team", ""),
+             ("Rating", "Chance to beat a league-average team on a neutral field"),
+             ("Chg", "How far today's prices moved the team from its season rating "
+                     "(fit to this season's closing spreads)"),
+             ("Record", ""), ("Sched", "Average rating of the opponents still left to play"),
+             ("Wins" if not show_mkt else "Win total",
+              "Projected final wins" if not show_mkt else "Sportsbook win total line and the chance of the over"),
+             ("Playoffs", ""), ("Div", "Win the division"), ("No. 1", "Win the conference's #1 seed"),
+             ("Conf", "Win the conference"), ("SB", "Win the Super Bowl")],
+            rows, sortable=True, left_cols=(1,), max_height=760,
+            footnote=("VegasInsider prices with the sportsbook margin removed; median across books. "
+                      "VegasInsider has no #1 seed market." if show_mkt else
+                      f"Model odds from {mr.FIT_SIMS:,} simulated seasons with the official tiebreakers, "
+                      "no picks applied. ") + f" {market.msg}.",
+        ))
 
 # ---------------------------------------------------------------- about
 with tab_about:
@@ -888,8 +951,9 @@ with tab_about:
             "Each game's win probability comes from the first of these that's available:\n\n"
             "1. **VegasInsider** Las Vegas consensus moneylines, with the vig removed\n"
             "2. **nflverse** moneylines, then the nflverse spread\n"
-            f"3. **Rating model**: team ratings fit to this season's closing spreads "
-            f"({ratings.n_games} games, home field = {ratings.hfa:+.1f} pts)\n\n"
+            f"3. **Rating model**: team ratings set by today's betting markets: game lines plus "
+            f"win total, playoff, division, conference and Super Bowl odds ({market.n_obs} prices, "
+            f"home field = {ratings.hfa:+.1f} pts)\n\n"
             "The rest of the season is then simulated 1,000+ times, using the official NFL "
             "tiebreakers for standings, playoffs and draft order (the same rules as the "
             "nflseedR package, rebuilt in Python)."
@@ -916,7 +980,6 @@ with tab_about:
                  "Used for any game that doesn't have a betting line yet (usually weeks 11 and later)"))
     rt_sorted = sorted(ratings.team.items(), key=lambda kv: -kv[1])
     (best_t, best_r), (worst_t, worst_r) = rt_sorted[0], rt_sorted[-1]
-    half_life = math.log(0.5) / math.log(odds.RECENCY_DECAY)
     seasons_txt = (f"{ratings.seasons_used[0]} season" if len(ratings.seasons_used) == 1 else
                    f"{ratings.seasons_used[0]} season plus {ratings.seasons_used[1]} at reduced weight")
     ex = probs[probs.source == "Rating model"].head(1)
@@ -924,20 +987,30 @@ with tab_about:
     m1, m2 = st.columns(2, gap="large")
     with m1:
         st.markdown(f"""
-**1. Rate every team from the betting market.** Each played game's closing point spread is
-treated as the market's verdict on the two teams:
+**1. Rate every team: its season rating, adjusted by today's markets.** Each team gets one
+rating, in points versus an average team on a neutral field.
 
-> spread = home rating − away rating + home-field edge
+**Season rating.** Every played game's closing spread is the market's verdict on the two teams
+(spread ≈ home rating − away rating + home field). The one rating per team that best explains
+all of them ({seasons_txt}, recent weeks counted more) is the team's season rating, and it's also
+where home field comes from.
 
-The model finds the one rating per team (plus a single home-field edge) that best explains all
-{ratings.n_games} closing spreads from the {seasons_txt}. Neutral-site games get no home-field edge.
+**Adjusted by today's prices.** Each rating is then moved so the model reproduces, as closely as
+possible, every price VegasInsider lists right now, while staying on a {mr.ANCHOR_SD:g}-point
+leash to the season rating: the further a team moves from it, the more today's prices have to
+justify it. The prices:
 
-- **Recent weeks count more.** Each week back counts {odds.RECENCY_DECAY:.0%} as much as the one
-  after it, so a game from about {half_life:.0f} weeks ago counts half as much as this week's.
-- **Small samples are pulled toward average.** A ridge penalty (strength {odds.RIDGE:g}) keeps a
-  team from getting an extreme rating off just a few games.
-- **Early season:** with fewer than 48 games of spreads, last season's games are added at up to
-  35% weight (less for its earlier weeks) so the ratings aren't built on one or two weeks.
+- **Near-term game lines:** home rating − away rating + home field ≈ the line.
+- **Win totals** (each sportsbook's line): the exact chance of going over, worked out game by game
+  from the team's remaining schedule.
+- **Playoff, division, conference and Super Bowl odds:** the season is simulated with the official
+  tiebreakers and the simulated odds are matched to the market's.
+
+Each market is scaled so it adds up to 100% (14 teams for the playoffs), which takes out the
+sportsbook margin without second-guessing the market's prices, and stale boards are dropped. Win
+totals and playoff odds count the most, Super Bowl odds the least. Prices under 1% aren't used:
+the simulation can't measure odds that small. If the futures can't be pulled, the app uses the
+season ratings alone.
 
 Ratings are in points versus an average team on a neutral field. Right now the top-rated team is
 **{best_t}** ({best_r:+.1f}), the lowest is **{worst_t}** ({worst_r:+.1f}), and home field is worth

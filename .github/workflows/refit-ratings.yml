@@ -1,0 +1,44 @@
+# Refit the market team ratings on a schedule and commit data/market_ratings.json, so the app
+# reads the ratings from the repo instead of fitting them while a visitor waits.
+name: Refit team ratings
+
+on:
+  schedule:
+    - cron: "0 5 * * *"        # daily at 05:00 UTC = midnight Eastern (1 am during daylight time)
+  workflow_dispatch:           # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refit-ratings
+  cancel-in-progress: false
+
+jobs:
+  refit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install "numpy>=2.0" "pandas>=2.2" "requests>=2.31"   # all the refit needs
+
+      - name: Refit
+        run: python refit_ratings.py
+
+      - name: Commit the new ratings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market_ratings.json
+          if git diff --cached --quiet; then
+            echo "No change"; exit 0
+          fi
+          git commit -m "Refit team ratings from today's markets [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

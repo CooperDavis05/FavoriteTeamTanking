@@ -1,0 +1,1818 @@
+{
+ "fitted_at_utc": "2026-11-27T02:44:53+00:00",
+ "ratings": {
+  "team": {
+   "ARI": -10.5,
+   "ATL": -2.05,
+   "BAL": -2.51,
+   "BUF": 5.21,
+   "CAR": -1.85,
+   "CHI": 3.96,
+   "CIN": 4.8,
+   "CLE": -2.27,
+   "DAL": 3.47,
+   "DEN": 2.85,
+   "DET": 3.27,
+   "GB": 3.87,
+   "HOU": 3.77,
+   "IND": -3.6,
+   "JAX": 3.12,
+   "KC": 5.01,
+   "LA": 6.52,
+   "LAC": -3.88,
+   "LV": -4.46,
+   "MIA": -8.2,
+   "MIN": 2.78,
+   "NE": -2.56,
+   "NO": -2.52,
+   "NYG": -0.24,
+   "NYJ": 0.2,
+   "PHI": -4.06,
+   "PIT": -4.21,
+   "SEA": 6.48,
+   "SF": 6.32,
+   "TB": 0.58,
+   "TEN": -8.69,
+   "WAS": -0.57
+  },
+  "hfa": 1.44,
+  "n_games": 145,
+  "seasons_used": [
+   2026
+  ]
+ },
+ "n_obs": 145,
+ "msg": "VegasInsider futures pulled Nov 26, 09:44 PM \u00b7 fit to 27 game lines, 34 win-total lines, 84 playoff/division/conference/Super Bowl prices",
+ "table": [
+  {
+   "team": "LA",
+   "rating": 6.5168957949,
+   "rating_pct": 0.6853573434,
+   "spread_rating": 3.12,
+   "sched": 0.6367423085,
+   "exp_wins": 10.22754847,
+   "playoffs": 0.5455817673,
+   "div": 0.0289884046,
+   "seed1": 0.0101959216,
+   "conf": 0.0977608956,
+   "sb": 0.0537784886,
+   "mkt_playoffs": 0.5655244125,
+   "mkt_div": 0.0665427016,
+   "mkt_conf": 0.112456162,
+   "mkt_sb": 0.0635224945,
+   "mkt_wins_line": 10.5,
+   "mkt_wins_over": 0.4784688995
+  },
+  {
+   "team": "SEA",
+   "rating": 6.4768066959,
+   "rating_pct": 0.6843022007,
+   "spread_rating": 3.28,
+   "sched": 0.5699988184,
+   "exp_wins": 10.3109988948,
+   "playoffs": 0.5255897641,
+   "div": 0.0333866453,
+   "seed1": 0.0093962415,
+   "conf": 0.0961615354,
+   "sb": 0.0557776889,
+   "mkt_playoffs": 0.5350797531,
+   "mkt_div": 0.0572466668,
+   "mkt_conf": 0.0862435703,
+   "mkt_sb": 0.0499846162,
+   "mkt_wins_line": 10.5,
+   "mkt_wins_over": 0.4556846662
+  },
+  {
+   "team": "SF",
+   "rating": 6.319048006,
+   "rating_pct": 0.6801354621,
+   "spread_rating": 3.42,
+   "sched": 0.4971418283,
+   "exp_wins": 13.7547130166,
+   "playoffs": 0.9966013595,
+   "div": 0.9378248701,
+   "seed1": 0.7103158737,
+   "conf": 0.3324670132,
+   "sb": 0.2021191523,
+   "mkt_playoffs": null,
+   "mkt_div": 0.8694913003,
+   "mkt_conf": 0.3261205959,
+   "mkt_sb": 0.1586481413,
+   "mkt_wins_line": 13.5,
+   "mkt_wins_over": 0.6325521045
+  },
+  {
+   "team": "BUF",
+   "rating": 5.2068994159,
+   "rating_pct": 0.6501391809,
+   "spread_rating": 5.03,
+   "sched": 0.5216394495,
+   "exp_wins": 13.5474222101,
+   "playoffs": 0.9994002399,
+   "div": 0.9978008796,
+   "seed1": 0.5383846461,
+   "conf": 0.287684926,
+   "sb": 0.137744902,
+   "mkt_playoffs": null,
+   "mkt_div": 0.9618573798,
+   "mkt_conf": 0.2752604167,
+   "mkt_sb": 0.1400234025,
+   "mkt_wins_line": 13.5,
+   "mkt_wins_over": 0.5741626794
+  },
+  {
+   "team": "KC",
+   "rating": 5.0110864087,
+   "rating_pct": 0.6447525801,
+   "spread_rating": 3.19,
+   "sched": 0.5502849773,
+   "exp_wins": 12.1193792994,
+   "playoffs": 0.9966013595,
+   "div": 0.4404238305,
+   "seed1": 0.1345461815,
+   "conf": 0.1913234706,
+   "sb": 0.0933626549,
+   "mkt_playoffs": null,
+   "mkt_div": 0.4602924864,
+   "mkt_conf": 0.1799026433,
+   "mkt_sb": 0.0829920951,
+   "mkt_wins_line": 12.5,
+   "mkt_wins_over": 0.4349717268
+  },
+  {
+   "team": "CIN",
+   "rating": 4.795868159,
+   "rating_pct": 0.6387986553,
+   "spread_rating": 3.4,
+   "sched": 0.4577990947,
+   "exp_wins": 11.8690963927,
+   "playoffs": 0.9882047181,
+   "div": 0.8574570172,
+   "seed1": 0.0669732107,
+   "conf": 0.1713314674,
+   "sb": 0.0837664934,
+   "mkt_playoffs": 0.9413533681,
+   "mkt_div": 0.8046115185,
+   "mkt_conf": 0.1548048304,
+   "mkt_sb": 0.0786468979,
+   "mkt_wins_line": 12.5,
+   "mkt_wins_over": 0.3827751196
+  },
+  {
+   "team": "CHI",
+   "rating": 3.957885642,
+   "rating_pct": 0.6153064591,
+   "spread_rating": 2.55,
+   "sched": 0.5493467301,
+   "exp_wins": 12.3708395139,
+   "playoffs": 0.9354258297,
+   "div": 0.4804078369,
+   "seed1": 0.1765293882,
+   "conf": 0.1529388245,
+   "sb": 0.0797680928,
+   "mkt_playoffs": 0.9102186441,
+   "mkt_div": 0.4731019377,
+   "mkt_conf": 0.1568636177,
+   "mkt_sb": 0.092213439,
+   "mkt_wins_line": 12.5,
+   "mkt_wins_over": 0.5219660722
+  },
+  {
+   "team": "GB",
+   "rating": 3.8730792391,
+   "rating_pct": 0.612903548,
+   "spread_rating": 0.99,
+   "sched": 0.5269783619,
+   "exp_wins": 9.5728212149,
+   "playoffs": 0.2652938824,
+   "div": 0.0145941623,
+   "seed1": 0.00019992,
+   "conf": 0.0265893643,
+   "sb": 0.0129948021,
+   "mkt_playoffs": 0.2318415133,
+   "mkt_div": 0.0101176471,
+   "mkt_conf": 0.0210350171,
+   "mkt_sb": 0.0125120065,
+   "mkt_wins_line": 9.5,
+   "mkt_wins_over": 0.4450873484
+  },
+  {
+   "team": "HOU",
+   "rating": 3.7654890423,
+   "rating_pct": 0.6098488526,
+   "spread_rating": 3.54,
+   "sched": 0.4450569421,
+   "exp_wins": 8.5333804438,
+   "playoffs": 0.4532187125,
+   "div": 0.1057576969,
+   "seed1": 0.00019992,
+   "conf": 0.0505797681,
+   "sb": 0.0261895242,
+   "mkt_playoffs": 0.463199533,
+   "mkt_div": 0.0900537634,
+   "mkt_conf": 0.03749717,
+   "mkt_sb": 0.0179520093,
+   "mkt_wins_line": 8.5,
+   "mkt_wins_over": 0.4784688995
+  },
+  {
+   "team": "DAL",
+   "rating": 3.4721100815,
+   "rating_pct": 0.6014852372,
+   "spread_rating": 1.3,
+   "sched": 0.589684899,
+   "exp_wins": 7.4264514614,
+   "playoffs": 0.0657736905,
+   "div": 0.0621751299,
+   "seed1": 0.00019992,
+   "conf": 0.0081967213,
+   "sb": 0.0045981607,
+   "mkt_playoffs": 0.0898010553,
+   "mkt_div": 0.0827995129,
+   "mkt_conf": 0.0121469817,
+   "mkt_sb": 0.0067439561,
+   "mkt_wins_line": 7.5,
+   "mkt_wins_over": 0.3681891643
+  },
+  {
+   "team": "DET",
+   "rating": 3.2739804071,
+   "rating_pct": 0.5958102331,
+   "spread_rating": 1.74,
+   "sched": 0.4981605318,
+   "exp_wins": 11.4838913475,
+   "playoffs": 0.8470611755,
+   "div": 0.2552978808,
+   "seed1": 0.0601759296,
+   "conf": 0.0945621751,
+   "sb": 0.0413834466,
+   "mkt_playoffs": 0.8126221263,
+   "mkt_div": 0.2309188029,
+   "mkt_conf": 0.0798578418,
+   "mkt_sb": 0.0434627594,
+   "mkt_wins_line": 11.5,
+   "mkt_wins_over": 0.5118504507
+  },
+  {
+   "team": "JAX",
+   "rating": 3.1179790497,
+   "rating_pct": 0.5913276095,
+   "spread_rating": 4.05,
+   "sched": 0.475212296,
+   "exp_wins": 11.2550649916,
+   "playoffs": 0.9838064774,
+   "div": 0.8942423031,
+   "seed1": 0.031387445,
+   "conf": 0.1153538585,
+   "sb": 0.0541783287,
+   "mkt_playoffs": 0.9436834507,
+   "mkt_div": 0.9005376344,
+   "mkt_conf": 0.1677777778,
+   "mkt_sb": 0.0772489522,
+   "mkt_wins_line": 11.5,
+   "mkt_wins_over": 0.5958291956
+  },
+  {
+   "team": "DEN",
+   "rating": 2.8504523453,
+   "rating_pct": 0.5836127877,
+   "spread_rating": 3.19,
+   "sched": 0.4248537575,
+   "exp_wins": 12.5863244948,
+   "playoffs": 0.993802479,
+   "div": 0.5595761695,
+   "seed1": 0.2293082767,
+   "conf": 0.1541383447,
+   "sb": 0.0641743303,
+   "mkt_playoffs": null,
+   "mkt_div": 0.5292595083,
+   "mkt_conf": 0.1171878791,
+   "mkt_sb": 0.0525087759,
+   "mkt_wins_line": 12.5,
+   "mkt_wins_over": 0.5663509423
+  },
+  {
+   "team": "MIN",
+   "rating": 2.7757949433,
+   "rating_pct": 0.5814539516,
+   "spread_rating": 1.14,
+   "sched": 0.501657824,
+   "exp_wins": 11.2293959109,
+   "playoffs": 0.8546581367,
+   "div": 0.25009996,
+   "seed1": 0.0277888844,
+   "conf": 0.1005597761,
+   "sb": 0.0477808876,
+   "mkt_playoffs": 0.8422867946,
+   "mkt_div": 0.2866290138,
+   "mkt_conf": 0.0797221191,
+   "mkt_sb": 0.0400066864,
+   "mkt_wins_line": 11.5,
+   "mkt_wins_over": 0.5219660722
+  },
+  {
+   "team": "TB",
+   "rating": 0.575073092,
+   "rating_pct": 0.5169890078,
+   "spread_rating": -0.63,
+   "sched": 0.4628112539,
+   "exp_wins": 6.9086333605,
+   "playoffs": 0.2948820472,
+   "div": 0.2948820472,
+   "seed1": 0.00019992,
+   "conf": 0.018992403,
+   "sb": 0.0081967213,
+   "mkt_playoffs": 0.3099967565,
+   "mkt_div": 0.3066202091,
+   "mkt_conf": 0.0213888612,
+   "mkt_sb": 0.0125120065,
+   "mkt_wins_line": 7.5,
+   "mkt_wins_over": 0.3827751196
+  },
+  {
+   "team": "NYJ",
+   "rating": 0.1963160072,
+   "rating_pct": 0.5058011848,
+   "spread_rating": -2.47,
+   "sched": 0.4487741316,
+   "exp_wins": 6.3032415534,
+   "playoffs": 0.0281887245,
+   "div": 0.00019992,
+   "seed1": 0.00019992,
+   "conf": 0.0009996002,
+   "sb": 0.0009996002,
+   "mkt_playoffs": 0.03386114,
+   "mkt_div": 0.0024875622,
+   "mkt_conf": 0.0016840046,
+   "mkt_sb": 0.0008249675,
+   "mkt_wins_line": 5.5,
+   "mkt_wins_over": 0.5888847994
+  },
+  {
+   "team": "NYG",
+   "rating": -0.238200614,
+   "rating_pct": 0.4929612322,
+   "spread_rating": -1.76,
+   "sched": 0.5404879609,
+   "exp_wins": 9.2299344796,
+   "playoffs": 0.7211115554,
+   "div": 0.7067173131,
+   "seed1": 0.006197521,
+   "conf": 0.0389844062,
+   "sb": 0.0149940024,
+   "mkt_playoffs": 0.7173947732,
+   "mkt_div": 0.6887785989,
+   "mkt_conf": 0.0344974281,
+   "mkt_sb": 0.0179520093,
+   "mkt_wins_line": 9.5,
+   "mkt_wins_over": 0.4450873484
+  },
+  {
+   "team": "WAS",
+   "rating": -0.5689024685,
+   "rating_pct": 0.4831931784,
+   "spread_rating": -1.15,
+   "sched": 0.4657926294,
+   "exp_wins": 7.5561370435,
+   "playoffs": 0.2261095562,
+   "div": 0.2169132347,
+   "seed1": 0.00019992,
+   "conf": 0.0077968812,
+   "sb": 0.0025989604,
+   "mkt_playoffs": 0.2302834178,
+   "mkt_div": 0.2103960396,
+   "mkt_conf": 0.0141382902,
+   "mkt_sb": 0.0082170391,
+   "mkt_wins_line": 7.5,
+   "mkt_wins_over": 0.5012531328
+  },
+  {
+   "team": "CAR",
+   "rating": -1.8549333931,
+   "rating_pct": 0.445356338,
+   "spread_rating": -0.74,
+   "sched": 0.524630912,
+   "exp_wins": 8.0248670526,
+   "playoffs": 0.5679728109,
+   "div": 0.5671731307,
+   "seed1": 0.0005997601,
+   "conf": 0.0221911236,
+   "sb": 0.0081967213,
+   "mkt_playoffs": 0.5341448648,
+   "mkt_div": 0.50520221,
+   "mkt_conf": 0.0249386338,
+   "mkt_sb": 0.0109200125,
+   "mkt_wins_line": 8.5,
+   "mkt_wins_over": 0.3987240829
+  },
+  {
+   "team": "ATL",
+   "rating": -2.0540559496,
+   "rating_pct": 0.4395334104,
+   "spread_rating": -1.51,
+   "sched": 0.497524807,
+   "exp_wins": 5.9716181694,
+   "playoffs": 0.0893642543,
+   "div": 0.0885645742,
+   "seed1": 0.00019992,
+   "conf": 0.0029988005,
+   "sb": 0.0017992803,
+   "mkt_playoffs": 0.1142938649,
+   "mkt_div": 0.1124936083,
+   "mkt_conf": 0.0069717163,
+   "mkt_sb": 0.0037174355,
+   "mkt_wins_line": 6.5,
+   "mkt_wins_over": 0.3790224224
+  },
+  {
+   "team": "CLE",
+   "rating": -2.2677003445,
+   "rating_pct": 0.4333003707,
+   "spread_rating": -2.58,
+   "sched": 0.4861636721,
+   "exp_wins": 9.2342058679,
+   "playoffs": 0.6419432227,
+   "div": 0.1073570572,
+   "seed1": 0.00019992,
+   "conf": 0.0169932027,
+   "sb": 0.0049980008,
+   "mkt_playoffs": 0.5941312188,
+   "mkt_div": 0.1322035316,
+   "mkt_conf": 0.0141562736,
+   "mkt_sb": 0.0067439561,
+   "mkt_wins_line": 9.5,
+   "mkt_wins_over": 0.4160599126
+  },
+  {
+   "team": "BAL",
+   "rating": -2.5138964348,
+   "rating_pct": 0.4261382568,
+   "spread_rating": 0.02,
+   "sched": 0.4923437485,
+   "exp_wins": 6.6063366008,
+   "playoffs": 0.0545781687,
+   "div": 0.0009996002,
+   "seed1": 0.00019992,
+   "conf": 0.0009996002,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.1239346746,
+   "mkt_div": 0.0073446406,
+   "mkt_conf": 0.0049938017,
+   "mkt_sb": 0.0020593327,
+   "mkt_wins_line": 6.5,
+   "mkt_wins_over": 0.5408778864
+  },
+  {
+   "team": "NO",
+   "rating": -2.5196307392,
+   "rating_pct": 0.4259717201,
+   "spread_rating": -2.53,
+   "sched": 0.4806215607,
+   "exp_wins": 5.9751684396,
+   "playoffs": 0.050179928,
+   "div": 0.049780088,
+   "seed1": 0.00019992,
+   "conf": 0.0021991204,
+   "sb": 0.0005997601,
+   "mkt_playoffs": 0.0808390842,
+   "mkt_div": 0.0766550523,
+   "mkt_conf": 0.0024570818,
+   "mkt_sb": 0.0011780206,
+   "mkt_wins_line": 5.5,
+   "mkt_wins_over": 0.5958291956
+  },
+  {
+   "team": "NE",
+   "rating": -2.5575897747,
+   "rating_pct": 0.424869641,
+   "spread_rating": -0.07,
+   "sched": 0.5167170296,
+   "exp_wins": 7.8030488914,
+   "playoffs": 0.3136745302,
+   "div": 0.0021991204,
+   "seed1": 0.00019992,
+   "conf": 0.0057976809,
+   "sb": 0.0025989604,
+   "mkt_playoffs": 0.2775777392,
+   "mkt_div": 0.0038652889,
+   "mkt_conf": 0.0138309234,
+   "mkt_sb": 0.0081761627,
+   "mkt_wins_line": 7.5,
+   "mkt_wins_over": 0.4784688995
+  },
+  {
+   "team": "IND",
+   "rating": -3.6023388541,
+   "rating_pct": 0.3947962102,
+   "spread_rating": -2.99,
+   "sched": 0.4638749048,
+   "exp_wins": 5.4335180669,
+   "playoffs": 0.0017992803,
+   "div": 0.00019992,
+   "seed1": 0.00019992,
+   "conf": 0.00019992,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.0135163154,
+   "mkt_div": 0.0047043011,
+   "mkt_conf": 0.0016840046,
+   "mkt_sb": 0.0008249675,
+   "mkt_wins_line": 4.5,
+   "mkt_wins_over": 0.5408778864
+  },
+  {
+   "team": "LAC",
+   "rating": -3.8766807999,
+   "rating_pct": 0.3869943164,
+   "spread_rating": -1.86,
+   "sched": 0.498032018,
+   "exp_wins": 3.6366700858,
+   "playoffs": 0.00019992,
+   "div": 0.00019992,
+   "seed1": 0.00019992,
+   "conf": 0.00019992,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.0062658416,
+   "mkt_div": 0.0076964512,
+   "mkt_conf": 0.0016840046,
+   "mkt_sb": 0.0008249675,
+   "mkt_wins_line": 3.5,
+   "mkt_wins_over": 0.4832062154
+  },
+  {
+   "team": "PHI",
+   "rating": -4.0647413762,
+   "rating_pct": 0.3816721882,
+   "spread_rating": -2.1,
+   "sched": 0.5109257074,
+   "exp_wins": 6.2970308813,
+   "playoffs": 0.0145941623,
+   "div": 0.0145941623,
+   "seed1": 0.00019992,
+   "conf": 0.00019992,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.0293993136,
+   "mkt_div": 0.0183410997,
+   "mkt_conf": 0.0021507125,
+   "mkt_sb": 0.0008488896,
+   "mkt_wins_line": 6.5,
+   "mkt_wins_over": 0.3544214071
+  },
+  {
+   "team": "PIT",
+   "rating": -4.2116634441,
+   "rating_pct": 0.3775297349,
+   "spread_rating": -0.16,
+   "sched": 0.4753749973,
+   "exp_wins": 8.8713470081,
+   "playoffs": 0.4924030388,
+   "div": 0.0345861655,
+   "seed1": 0.00019992,
+   "conf": 0.006197521,
+   "sb": 0.0017992803,
+   "mkt_playoffs": 0.5235580342,
+   "mkt_div": 0.0583343351,
+   "mkt_conf": 0.0144295546,
+   "mkt_sb": 0.0055638438,
+   "mkt_wins_line": 8.5,
+   "mkt_wins_over": 0.5741626794
+  },
+  {
+   "team": "LV",
+   "rating": -4.4614009714,
+   "rating_pct": 0.3705208624,
+   "spread_rating": -3.17,
+   "sched": 0.4146043905,
+   "exp_wins": 6.6815230842,
+   "playoffs": 0.0521791283,
+   "div": 0.00019992,
+   "seed1": 0.00019992,
+   "conf": 0.0005997601,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.0855856164,
+   "mkt_div": 0.0076964512,
+   "mkt_conf": 0.0028688794,
+   "mkt_sb": 0.0011186956,
+   "mkt_wins_line": 6.5,
+   "mkt_wins_over": 0.5219660722
+  },
+  {
+   "team": "MIA",
+   "rating": -8.2028394255,
+   "rating_pct": 0.2717205177,
+   "spread_rating": -5.92,
+   "sched": 0.5406693796,
+   "exp_wins": 2.712547869,
+   "playoffs": 0.00019992,
+   "div": 0.00019992,
+   "seed1": 0.00019992,
+   "conf": 0.00019992,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.0062658416,
+   "mkt_div": null,
+   "mkt_conf": 0.0016840046,
+   "mkt_sb": 0.0008249675,
+   "mkt_wins_line": 2.5,
+   "mkt_wins_over": 0.4784688995
+  },
+  {
+   "team": "TEN",
+   "rating": -8.6879844866,
+   "rating_pct": 0.2599322119,
+   "spread_rating": -5.39,
+   "sched": 0.4886586608,
+   "exp_wins": 2.8935304513,
+   "playoffs": 0.00019992,
+   "div": 0.00019992,
+   "seed1": 0.00019992,
+   "conf": 0.00019992,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.0062658416,
+   "mkt_div": 0.0047043011,
+   "mkt_conf": 0.0016840046,
+   "mkt_sb": 0.0008249675,
+   "mkt_wins_line": 3.5,
+   "mkt_wins_over": 0.3987240829
+  },
+  {
+   "team": "ARI",
+   "rating": -10.5022052537,
+   "rating_pct": 0.2183018598,
+   "spread_rating": -4.94,
+   "sched": 0.4749013826,
+   "exp_wins": 4.5733134322,
+   "playoffs": 0.00019992,
+   "div": 0.00019992,
+   "seed1": 0.00019992,
+   "conf": 0.00019992,
+   "sb": 0.00019992,
+   "mkt_playoffs": 0.0062658416,
+   "mkt_div": 0.0041431452,
+   "mkt_conf": 0.0016610291,
+   "mkt_sb": 0.0008249675,
+   "mkt_wins_line": 4.5,
+   "mkt_wins_over": 0.5582137161
+  }
+ ],
+ "markets": [
+  {
+   "market": "line",
+   "team": "KC @ BUF",
+   "line": null,
+   "p": 0.5949546442,
+   "model": 0.5482223355,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "DEN @ PIT",
+   "line": null,
+   "p": 0.3151032235,
+   "model": 0.3385392685,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "NO @ CIN",
+   "line": null,
+   "p": 0.8165020813,
+   "model": 0.7416871283,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "BAL @ HOU",
+   "line": null,
+   "p": 0.7382516178,
+   "model": 0.7162734064,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "NYG @ IND",
+   "line": null,
+   "p": 0.2863866442,
+   "model": 0.4433311826,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "TEN @ JAX",
+   "line": null,
+   "p": 0.8907455013,
+   "model": 0.8367486199,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "NYJ @ MIA",
+   "line": null,
+   "p": 0.3192390384,
+   "model": 0.3031042817,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "ATL @ MIN",
+   "line": null,
+   "p": 0.7276035074,
+   "model": 0.6788313673,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "NE @ LAC",
+   "line": null,
+   "p": 0.4447196577,
+   "model": 0.5035729672,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "WAS @ ARI",
+   "line": null,
+   "p": 0.2516993894,
+   "model": 0.2646308172,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "SEA @ SF",
+   "line": null,
+   "p": 0.5800559925,
+   "model": 0.5378349763,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "LV @ CLE",
+   "line": null,
+   "p": 0.6810207337,
+   "model": 0.6060978778,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "CAR @ TB",
+   "line": null,
+   "p": 0.5863112485,
+   "model": 0.6128164024,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "KC @ LA",
+   "line": null,
+   "p": 0.5011051189,
+   "model": 0.5863665139,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "DET @ ATL",
+   "line": null,
+   "p": 0.348471223,
+   "model": 0.3866723386,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "JAX @ CHI",
+   "line": null,
+   "p": 0.5634920635,
+   "model": 0.5670552593,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "CIN @ CLE",
+   "line": null,
+   "p": 0.3078351792,
+   "model": 0.3384999057,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "GB @ NO",
+   "line": null,
+   "p": 0.3326449854,
+   "model": 0.3568589626,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "SF @ NYG",
+   "line": null,
+   "p": 0.2819515329,
+   "model": 0.3523233426,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "LAC @ TB",
+   "line": null,
+   "p": 0.6889237467,
+   "model": 0.6687362385,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "WAS @ TEN",
+   "line": null,
+   "p": 0.3302311618,
+   "model": 0.3103894251,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "PHI @ ARI",
+   "line": null,
+   "p": 0.3386960203,
+   "model": 0.3556232539,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "MIA @ DEN",
+   "line": null,
+   "p": 0.8814613292,
+   "model": 0.8226286053,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "CAR @ MIN",
+   "line": null,
+   "p": 0.6807609616,
+   "model": 0.6735306938,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "BUF @ NE",
+   "line": null,
+   "p": 0.1463743565,
+   "model": 0.3197204417,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "HOU @ PIT",
+   "line": null,
+   "p": 0.3358765965,
+   "model": 0.3141100761,
+   "books": null
+  },
+  {
+   "market": "line",
+   "team": "DAL @ SEA",
+   "line": null,
+   "p": 0.7212543554,
+   "model": 0.62901164,
+   "books": null
+  },
+  {
+   "market": "wins",
+   "team": "ARI",
+   "line": 4.5,
+   "p": 0.5582137161,
+   "model": 0.4971995513,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "ATL",
+   "line": 5.5,
+   "p": 0.5888847994,
+   "model": 0.6351896319,
+   "books": 1.0
+  },
+  {
+   "market": "wins",
+   "team": "ATL",
+   "line": 6.5,
+   "p": 0.3790224224,
+   "model": 0.3364214443,
+   "books": 2.0
+  },
+  {
+   "market": "wins",
+   "team": "BAL",
+   "line": 6.5,
+   "p": 0.5408778864,
+   "model": 0.529986117,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "BUF",
+   "line": 13.5,
+   "p": 0.5741626794,
+   "model": 0.5290900603,
+   "books": 1.0
+  },
+  {
+   "market": "wins",
+   "team": "CAR",
+   "line": 8.5,
+   "p": 0.3987240829,
+   "model": 0.351005593,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "CHI",
+   "line": 12.5,
+   "p": 0.5219660722,
+   "model": 0.4626354407,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "CIN",
+   "line": 12.5,
+   "p": 0.3827751196,
+   "model": 0.3157290773,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "CLE",
+   "line": 9.5,
+   "p": 0.4160599126,
+   "model": 0.4140604934,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "DAL",
+   "line": 7.5,
+   "p": 0.3681891643,
+   "model": 0.472306825,
+   "books": 2.0
+  },
+  {
+   "market": "wins",
+   "team": "DEN",
+   "line": 12.5,
+   "p": 0.5663509423,
+   "model": 0.5428125394,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "DET",
+   "line": 11.5,
+   "p": 0.5118504507,
+   "model": 0.5009690024,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "GB",
+   "line": 9.5,
+   "p": 0.4450873484,
+   "model": 0.5331661943,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "HOU",
+   "line": 8.5,
+   "p": 0.4784688995,
+   "model": 0.5252938143,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "IND",
+   "line": 4.5,
+   "p": 0.5408778864,
+   "model": 0.7833009558,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "JAX",
+   "line": 11.5,
+   "p": 0.5958291956,
+   "model": 0.4283003134,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "KC",
+   "line": 12.5,
+   "p": 0.4349717268,
+   "model": 0.3869715546,
+   "books": 1.0
+  },
+  {
+   "market": "wins",
+   "team": "LA",
+   "line": 10.5,
+   "p": 0.4784688995,
+   "model": 0.4159204926,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "LAC",
+   "line": 3.5,
+   "p": 0.4832062154,
+   "model": 0.5308090634,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "LV",
+   "line": 6.5,
+   "p": 0.5219660722,
+   "model": 0.5586196368,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "MIA",
+   "line": 2.5,
+   "p": 0.4784688995,
+   "model": 0.5466109671,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "MIN",
+   "line": 11.5,
+   "p": 0.5219660722,
+   "model": 0.4272463671,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "NE",
+   "line": 7.5,
+   "p": 0.4784688995,
+   "model": 0.5895822485,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "NO",
+   "line": 5.5,
+   "p": 0.5958291956,
+   "model": 0.6422146832,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "NYG",
+   "line": 9.5,
+   "p": 0.4450873484,
+   "model": 0.4095649375,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "NYJ",
+   "line": 5.5,
+   "p": 0.5888847994,
+   "model": 0.7574721546,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "PHI",
+   "line": 6.5,
+   "p": 0.3544214071,
+   "model": 0.4161910516,
+   "books": 1.0
+  },
+  {
+   "market": "wins",
+   "team": "PIT",
+   "line": 8.5,
+   "p": 0.5741626794,
+   "model": 0.6060181535,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "SEA",
+   "line": 10.5,
+   "p": 0.4556846662,
+   "model": 0.4510375469,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "SF",
+   "line": 13.5,
+   "p": 0.6325521045,
+   "model": 0.6005990548,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "TB",
+   "line": 6.5,
+   "p": 0.602516392,
+   "model": 0.6284123421,
+   "books": 1.0
+  },
+  {
+   "market": "wins",
+   "team": "TB",
+   "line": 7.5,
+   "p": 0.3827751196,
+   "model": 0.3293972038,
+   "books": 2.0
+  },
+  {
+   "market": "wins",
+   "team": "TEN",
+   "line": 3.5,
+   "p": 0.3987240829,
+   "model": 0.282777826,
+   "books": 3.0
+  },
+  {
+   "market": "wins",
+   "team": "WAS",
+   "line": 7.5,
+   "p": 0.5012531328,
+   "model": 0.5173640707,
+   "books": 3.0
+  },
+  {
+   "market": "conf",
+   "team": "BUF",
+   "line": null,
+   "p": 0.2752604167,
+   "model": 0.287684926,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "CAR",
+   "line": null,
+   "p": 0.0249386338,
+   "model": 0.0221911236,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "CHI",
+   "line": null,
+   "p": 0.1568636177,
+   "model": 0.1529388245,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "CIN",
+   "line": null,
+   "p": 0.1548048304,
+   "model": 0.1713314674,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "CLE",
+   "line": null,
+   "p": 0.0141562736,
+   "model": 0.0169932027,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "DAL",
+   "line": null,
+   "p": 0.0121469817,
+   "model": 0.0081967213,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "DEN",
+   "line": null,
+   "p": 0.1171878791,
+   "model": 0.1541383447,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "DET",
+   "line": null,
+   "p": 0.0798578418,
+   "model": 0.0945621751,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "GB",
+   "line": null,
+   "p": 0.0210350171,
+   "model": 0.0265893643,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "HOU",
+   "line": null,
+   "p": 0.03749717,
+   "model": 0.0505797681,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "JAX",
+   "line": null,
+   "p": 0.1677777778,
+   "model": 0.1153538585,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "KC",
+   "line": null,
+   "p": 0.1799026433,
+   "model": 0.1913234706,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "LA",
+   "line": null,
+   "p": 0.112456162,
+   "model": 0.0977608956,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "MIN",
+   "line": null,
+   "p": 0.0797221191,
+   "model": 0.1005597761,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "NE",
+   "line": null,
+   "p": 0.0138309234,
+   "model": 0.0057976809,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "NYG",
+   "line": null,
+   "p": 0.0344974281,
+   "model": 0.0389844062,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "PIT",
+   "line": null,
+   "p": 0.0144295546,
+   "model": 0.006197521,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "SEA",
+   "line": null,
+   "p": 0.0862435703,
+   "model": 0.0961615354,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "SF",
+   "line": null,
+   "p": 0.3261205959,
+   "model": 0.3324670132,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "TB",
+   "line": null,
+   "p": 0.0213888612,
+   "model": 0.018992403,
+   "books": 5.0
+  },
+  {
+   "market": "conf",
+   "team": "WAS",
+   "line": null,
+   "p": 0.0141382902,
+   "model": 0.0077968812,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "ATL",
+   "line": null,
+   "p": 0.1124936083,
+   "model": 0.0885645742,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "BUF",
+   "line": null,
+   "p": 0.9618573798,
+   "model": 0.9978008796,
+   "books": 1.0
+  },
+  {
+   "market": "div",
+   "team": "CAR",
+   "line": null,
+   "p": 0.50520221,
+   "model": 0.5671731307,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "CHI",
+   "line": null,
+   "p": 0.4731019377,
+   "model": 0.4804078369,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "CIN",
+   "line": null,
+   "p": 0.8046115185,
+   "model": 0.8574570172,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "CLE",
+   "line": null,
+   "p": 0.1322035316,
+   "model": 0.1073570572,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "DAL",
+   "line": null,
+   "p": 0.0827995129,
+   "model": 0.0621751299,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "DEN",
+   "line": null,
+   "p": 0.5292595083,
+   "model": 0.5595761695,
+   "books": 4.0
+  },
+  {
+   "market": "div",
+   "team": "DET",
+   "line": null,
+   "p": 0.2309188029,
+   "model": 0.2552978808,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "GB",
+   "line": null,
+   "p": 0.0101176471,
+   "model": 0.0145941623,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "HOU",
+   "line": null,
+   "p": 0.0900537634,
+   "model": 0.1057576969,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "JAX",
+   "line": null,
+   "p": 0.9005376344,
+   "model": 0.8942423031,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "KC",
+   "line": null,
+   "p": 0.4602924864,
+   "model": 0.4404238305,
+   "books": 4.0
+  },
+  {
+   "market": "div",
+   "team": "LA",
+   "line": null,
+   "p": 0.0665427016,
+   "model": 0.0289884046,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "MIN",
+   "line": null,
+   "p": 0.2866290138,
+   "model": 0.25009996,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "NO",
+   "line": null,
+   "p": 0.0766550523,
+   "model": 0.049780088,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "NYG",
+   "line": null,
+   "p": 0.6887785989,
+   "model": 0.7067173131,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "PHI",
+   "line": null,
+   "p": 0.0183410997,
+   "model": 0.0145941623,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "PIT",
+   "line": null,
+   "p": 0.0583343351,
+   "model": 0.0345861655,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "SEA",
+   "line": null,
+   "p": 0.0572466668,
+   "model": 0.0333866453,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "SF",
+   "line": null,
+   "p": 0.8694913003,
+   "model": 0.9378248701,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "TB",
+   "line": null,
+   "p": 0.3066202091,
+   "model": 0.2948820472,
+   "books": 5.0
+  },
+  {
+   "market": "div",
+   "team": "WAS",
+   "line": null,
+   "p": 0.2103960396,
+   "model": 0.2169132347,
+   "books": 5.0
+  },
+  {
+   "market": "playoffs",
+   "team": "ATL",
+   "line": null,
+   "p": 0.1142938649,
+   "model": 0.0893642543,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "BAL",
+   "line": null,
+   "p": 0.1239346746,
+   "model": 0.0545781687,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "CAR",
+   "line": null,
+   "p": 0.5341448648,
+   "model": 0.5679728109,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "CHI",
+   "line": null,
+   "p": 0.9102186441,
+   "model": 0.9354258297,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "CIN",
+   "line": null,
+   "p": 0.9413533681,
+   "model": 0.9882047181,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "CLE",
+   "line": null,
+   "p": 0.5941312188,
+   "model": 0.6419432227,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "DAL",
+   "line": null,
+   "p": 0.0898010553,
+   "model": 0.0657736905,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "DET",
+   "line": null,
+   "p": 0.8126221263,
+   "model": 0.8470611755,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "GB",
+   "line": null,
+   "p": 0.2318415133,
+   "model": 0.2652938824,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "HOU",
+   "line": null,
+   "p": 0.463199533,
+   "model": 0.4532187125,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "IND",
+   "line": null,
+   "p": 0.0135163154,
+   "model": 0.0017992803,
+   "books": 1.0
+  },
+  {
+   "market": "playoffs",
+   "team": "JAX",
+   "line": null,
+   "p": 0.9436834507,
+   "model": 0.9838064774,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "LA",
+   "line": null,
+   "p": 0.5655244125,
+   "model": 0.5455817673,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "LV",
+   "line": null,
+   "p": 0.0855856164,
+   "model": 0.0521791283,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "MIN",
+   "line": null,
+   "p": 0.8422867946,
+   "model": 0.8546581367,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "NE",
+   "line": null,
+   "p": 0.2775777392,
+   "model": 0.3136745302,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "NO",
+   "line": null,
+   "p": 0.0808390842,
+   "model": 0.050179928,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "NYG",
+   "line": null,
+   "p": 0.7173947732,
+   "model": 0.7211115554,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "NYJ",
+   "line": null,
+   "p": 0.03386114,
+   "model": 0.0281887245,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "PHI",
+   "line": null,
+   "p": 0.0293993136,
+   "model": 0.0145941623,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "PIT",
+   "line": null,
+   "p": 0.5235580342,
+   "model": 0.4924030388,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "SEA",
+   "line": null,
+   "p": 0.5350797531,
+   "model": 0.5255897641,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "TB",
+   "line": null,
+   "p": 0.3099967565,
+   "model": 0.2948820472,
+   "books": 2.0
+  },
+  {
+   "market": "playoffs",
+   "team": "WAS",
+   "line": null,
+   "p": 0.2302834178,
+   "model": 0.2261095562,
+   "books": 2.0
+  },
+  {
+   "market": "sb",
+   "team": "BUF",
+   "line": null,
+   "p": 0.1400234025,
+   "model": 0.137744902,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "CAR",
+   "line": null,
+   "p": 0.0109200125,
+   "model": 0.0081967213,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "CHI",
+   "line": null,
+   "p": 0.092213439,
+   "model": 0.0797680928,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "CIN",
+   "line": null,
+   "p": 0.0786468979,
+   "model": 0.0837664934,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "DEN",
+   "line": null,
+   "p": 0.0525087759,
+   "model": 0.0641743303,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "DET",
+   "line": null,
+   "p": 0.0434627594,
+   "model": 0.0413834466,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "GB",
+   "line": null,
+   "p": 0.0125120065,
+   "model": 0.0129948021,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "HOU",
+   "line": null,
+   "p": 0.0179520093,
+   "model": 0.0261895242,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "JAX",
+   "line": null,
+   "p": 0.0772489522,
+   "model": 0.0541783287,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "KC",
+   "line": null,
+   "p": 0.0829920951,
+   "model": 0.0933626549,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "LA",
+   "line": null,
+   "p": 0.0635224945,
+   "model": 0.0537784886,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "MIN",
+   "line": null,
+   "p": 0.0400066864,
+   "model": 0.0477808876,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "NYG",
+   "line": null,
+   "p": 0.0179520093,
+   "model": 0.0149940024,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "SEA",
+   "line": null,
+   "p": 0.0499846162,
+   "model": 0.0557776889,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "SF",
+   "line": null,
+   "p": 0.1586481413,
+   "model": 0.2021191523,
+   "books": 5.0
+  },
+  {
+   "market": "sb",
+   "team": "TB",
+   "line": null,
+   "p": 0.0125120065,
+   "model": 0.0081967213,
+   "books": 5.0
+  }
+ ]
+}
