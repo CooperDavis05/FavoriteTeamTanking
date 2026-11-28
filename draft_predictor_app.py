@@ -805,9 +805,14 @@ with tab_team:
     guide["sos_change"] = np.where(                              # SOS change from the rooted-for result
         guide.own, np.where(guide.home_team == team, guide.m_away, guide.m_home),
         -(guide.m_home - guide.m_away).abs()) / sos_den
-    # predicted SOS change: the SOS this game adds, weighted by each side's chance of winning
-    guide["sos_pred"] = (guide.p_home * guide.m_home + (1 - guide.p_home) * guide.m_away) / sos_den
-    sos_proj = (opp_wins + guide.sos_pred.sum() * sos_den) / sos_den
+    # projected SOS: the opponent wins each game adds, weighted by each side's chance of winning
+    exp_add = guide.p_home * guide.m_home + (1 - guide.p_home) * guide.m_away
+    sos_proj = (opp_wins + exp_add.sum()) / sos_den
+    # predicted SOS change: the rooted-for result's change times its chance of happening, so a
+    # game with no SOS change predicts 0
+    p_root = np.where(guide.root_for == guide.home_team, guide.p_home,
+                      np.where(guide.root_for == guide.away_team, 1 - guide.p_home, 0.0))
+    guide["sos_pred"] = p_root * guide.sos_change
     guide["sort"] = np.where(guide.own, 1.0, guide.sos_change.abs())
     guide = guide.sort_values(["sort", "week"], ascending=[False, True])
 
@@ -868,15 +873,15 @@ with tab_team:
              ("Root for", f"The result that helps {team} pick earlier"),
              ("Chance", "Chance the result you're rooting for happens"),
              ("SOS change", f"Exact change in {team}'s final strength of schedule from that result"),
-             ("Predicted", f"Expected SOS this game adds for {team}: each side's wins weighted by its chance "
-                           "of winning"),
+             ("Predicted", "Expected SOS change: the SOS change times the chance that result happens "
+                           "(0 when the game can't change SOS)"),
              ("Why", "")],
             rows,
             footnote=f"SOS is {team}'s opponents' combined record ({int(sos_den)} games, each opponent counted "
                      f"once per meeting). A win for a team {team} plays twice adds 2/{int(sos_den)}; lower SOS "
                      f"picks first when records tie. For {team}'s own games the loss matters far more than the "
-                     "small SOS rise it brings. Predicted is the SOS each game is expected to add given the lines; "
-                     "they sum, with wins already banked, to the projected final SOS. Games you've picked aren't listed."
+                     "small SOS rise it brings. Predicted is the SOS change times the chance of that result, from the "
+                     "lines. Games you've picked aren't listed."
                      + (" All weeks lists only games that change SOS." if root_week == "All weeks" else ""),
             left_cols=(1, 2, 3), sortable=True, max_height=620,
         ) + "</div>")
