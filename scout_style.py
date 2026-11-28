@@ -180,9 +180,13 @@ table.scout thead th {{ background: var(--sc-bg) !important; color: var(--sc-ink
     position: sticky; top: 0; z-index: 1; }}
 table.scout.sortable thead th {{ cursor: pointer; user-select: none; }}
 table.scout.sortable thead th:hover {{ color: var(--sc-acc) !important; }}
-table.scout.sortable thead th::after {{ content: " ↕"; color: var(--sc-faint); font-size: 0.7rem; }}
-table.scout.sortable thead th[data-dir="asc"]::after {{ content: " ▲"; color: var(--sc-ink); }}
-table.scout.sortable thead th[data-dir="desc"]::after {{ content: " ▼"; color: var(--sc-ink); }}
+/* sort arrows drawn as shapes, not text characters, so phones don't turn them into emoji */
+table.scout.sortable thead th::after {{ content: ''; display: inline-block; width: 0.45em; height: 0.7em;
+    margin-left: 4px; vertical-align: -0.05em; background: currentColor; opacity: 0.35;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 12%27%3E%3Cpath d=%27M4 0L8 5H0zM4 12L0 7h8z%27/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 12%27%3E%3Cpath d=%27M4 0L8 5H0zM4 12L0 7h8z%27/%3E%3C/svg%3E") center / contain no-repeat; }}
+table.scout.sortable thead th[data-dir]::after {{ opacity: 1; }}
+table.scout.sortable thead th[data-dir="asc"]::after {{ -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 12%27%3E%3Cpath d=%27M4 0L8 5H0z%27/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 12%27%3E%3Cpath d=%27M4 0L8 5H0z%27/%3E%3C/svg%3E") center / contain no-repeat; }}
+table.scout.sortable thead th[data-dir="desc"]::after {{ -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 12%27%3E%3Cpath d=%27M4 12L0 7h8z%27/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 12%27%3E%3Cpath d=%27M4 12L0 7h8z%27/%3E%3C/svg%3E") center / contain no-repeat; }}
 table.scout td {{ padding: 6px 6px; text-align: center; white-space: nowrap;
     border-bottom: 1px solid var(--sc-line); vertical-align: middle; }}
 table.scout tbody tr:nth-child(odd) td:not(.f) {{ background-color: var(--sc-zebra); }}
@@ -234,8 +238,7 @@ def team_band_css(primary: str) -> str:
             ".team-band .scout-band { background:var(--tb-fill); color:var(--tb-text); }"
             ".team-band table.scout thead th { background:var(--tb-fill) !important; color:var(--tb-text) !important;"
             " border-top:none; border-bottom:2px solid var(--tb-text) !important; }"
-            ".team-band table.scout.sortable thead th::after, .team-band table.scout.sortable thead th[data-dir]::after"
-            " { color:var(--tb-text); }</style>")
+            "</style>")
 
 
 def pick_button_css(game_buttons: list[tuple[str, str, bool]]) -> str:
