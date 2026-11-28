@@ -688,9 +688,10 @@ with tab_games:
 with tab_odds:
     rows = []
     owners = pick_owners(dict(zip(summary.team, summary.avg_pick)))   # pair splits by projected pick
-    for r in summary.sort_values("avg_pick").itertuples():
+    for proj, r in enumerate(summary.sort_values("avg_pick").itertuples(), start=1):
         rows.append([
-            ss.td(str(int(r.today)), cls="b", sort=int(r.today)),
+            ss.td(str(proj), cls="b", sort=proj),
+            ss.td(str(int(r.today)), sort=int(r.today)),
             pick_cell(r.team, r.logo, owners),
             record_cell(r.record, r.win_pct),
             sos_cell(r.sos),
@@ -704,7 +705,8 @@ with tab_odds:
             ss.td(f"{r.best_pick}–{r.worst_pick}", sort=r.best_pick + r.worst_pick / 100),
         ])
     html(ss.table(
-        [("Today", "Pick if the season ended today (playoff field picks 19–32)"), ("Team", ""),
+        [("Proj.", "Projected pick: rank by average simulated pick"),
+         ("Today", "Pick if the season ended today (playoff field picks 19–32)"), ("Team", ""),
          ("Record", REC_HELP), ("SOS", SOS_HELP), ("Rem. SOS", REM_HELP), ("Avg pick", "Average simulated pick"),
          ("#1 pick", ""), ("Top 5", ""), ("Top 10", ""),
          ("Playoffs", "Chance of making the playoffs"), ("Proj. wins", "Average simulated wins"),
@@ -712,7 +714,7 @@ with tab_odds:
         rows, title="Projected Draft Order",
         subtitle=f"{res.n_sims:,} simulated seasons · {seed_note} · Click a column header to sort",
         footnote="Picks 19–32 depend on simulated playoff results. Traded picks not modeled.",
-        left_cols=(1,), sortable=True,
+        left_cols=(2,), sortable=True,
     ))
 
     st.write("")
