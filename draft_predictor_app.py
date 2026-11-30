@@ -538,7 +538,7 @@ with tab_games:
             if show_week:
                 day = f"Wk {g.week} · " + (pd.to_datetime(g.gameday).strftime("%b %d") if pd.notna(g.gameday) else "")
             line = g.vi_detail if isinstance(g.vi_detail, str) and g.vi_detail else ""
-            with st.container(border=True):
+            with st.container(border=True, key=f"gc_{view}_{g.game_id}"):
                 la, ba, mid, bh, lh = st.columns([0.45, 1.8, 1.3, 1.8, 0.45], vertical_alignment="center")
                 la.image(logo_url(g.away_team), width=40)
                 lh.image(logo_url(g.home_team), width=40)
@@ -572,7 +572,7 @@ with tab_games:
             # the page above them changes (e.g. the "picks not counted yet" notice appears).
             view = st.session_state.setdefault("pick_view", "By week")
             n_teams_left = len(set(probs.home_team) | set(probs.away_team))
-            v1, v2 = st.columns(2)
+            v1, v2 = st.container(key="row_view").columns(2)
             for col, name, icon, detail, key in (
                 (v1, "By week", "", f"Weeks {weeks[0]}–{weeks[-1]}", "view_week"),
                 (v2, "By team", "", f"Any of {n_teams_left} teams", "view_team"),
@@ -601,7 +601,7 @@ with tab_games:
                     label_visibility="collapsed",
                 )
                 wk = wk if wk in weeks else weeks[0]
-                b1, b2, b3 = st.columns(3)
+                b1, b2, b3 = st.container(key="row_week").columns(3)
                 b1.button("Favorites win", key=f"fav_{wk}", on_click=chalk, args=(wk, True), width="stretch",
                           help="Pick the betting favorite in every game this week.")
                 b2.button("Underdogs win", key=f"dog_{wk}", on_click=chalk, args=(wk, False), width="stretch",
@@ -618,7 +618,7 @@ with tab_games:
                                  logo=logo_url, sub=lambda t: rec_of[t])
                 tgames = probs[(probs.home_team == tm) | (probs.away_team == tm)].sort_values(["week", "gameday"])
                 t_picked = int(tgames.game_id.isin(picks).sum())
-                b1, b2, b3 = st.columns(3)
+                b1, b2, b3 = st.container(key="row_team").columns(3)
                 b1.button(f"{tm} wins out", key=f"winout_{tm}", on_click=team_out, args=(tm, "win"),
                           width="stretch", help=f"{tm} wins every remaining game.")
                 b2.button(f"{tm} loses out", key=f"loseout_{tm}", on_click=team_out, args=(tm, "lose"),

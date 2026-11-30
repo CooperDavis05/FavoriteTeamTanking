@@ -216,6 +216,27 @@ div[data-testid="stPopover"] > div > button {{ min-height: 44px; justify-content
 .scout-card-mid .at {{ font-size: 1.05rem; color: var(--sc-ink); font-weight: 900; }}
 .scout-card-mid .lock {{ color: var(--sc-ink); }}
 
+/* phones: Streamlit stacks columns one per line under 640px. Keep each game card on one row
+   (away button | date | home button, logos dropped; the buttons carry the team colors) and keep
+   the button rows (view toggle, week/team shortcuts) side by side. */
+@media (max-width: 640px) {{
+  [class*="st-key-gc_"] .stHorizontalBlock, [class*="st-key-row_"] .stHorizontalBlock {{
+      flex-wrap: nowrap !important; gap: 0.4rem !important; }}
+  [class*="st-key-gc_"] .stColumn, [class*="st-key-row_"] .stColumn {{ min-width: 0 !important; }}
+  [class*="st-key-gc_"] .stColumn:nth-child(1), [class*="st-key-gc_"] .stColumn:nth-child(5) {{
+      display: none !important; }}
+  [class*="st-key-gc_"] .stColumn:nth-child(2), [class*="st-key-gc_"] .stColumn:nth-child(4) {{
+      flex: 1 1 0 !important; }}
+  [class*="st-key-gc_"] .stColumn:nth-child(3) {{ flex: 0 0 4.3rem !important; }}
+  [class*="st-key-gc_"] button {{ min-height: 48px; padding: 4px 6px !important; }}
+  [class*="st-key-gc_"] button p {{ font-size: 0.92rem !important; white-space: nowrap; }}
+  .scout-card-mid {{ font-size: 0.6rem; letter-spacing: 0; }}
+  [class*="st-key-row_"] button {{ padding: 4px 6px !important; }}
+  [class*="st-key-row_"] button p {{ font-size: 0.78rem !important; }}
+  .st-key-row_view button p, .st-key-row_view button div {{ white-space: normal !important; overflow: visible !important;
+      text-overflow: clip !important; line-height: 1.2; }}
+}}
+
 /* VegasInsider logo: dark lettering on light pages, the original white lettering on dark */
 .vi-d {{ display: none !important; }}
 :root[data-sc-theme="dark"] .vi-l {{ display: none !important; }}
