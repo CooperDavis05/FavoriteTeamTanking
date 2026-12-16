@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import clinch
 import odds_and_schedule as odds
 import scout_style as ss
 import market_ratings as mr
@@ -27,26 +28,24 @@ SIM = "Sim"
 DARK = st.context.theme.type == "dark"     # charts and logos; the tables' colors switch on their own
 
 
-def pct(p: float, decimals: int = 1) -> str:
-    """Percent that only reads 100% or 0% when it truly is (it happened in every simulation or in
-    none, e.g. a result your picks lock in). Anything that would merely round to 100% shows as
-    >99.9%, and anything that would round to 0% shows as <0.1%; values that are only close to
-    either end get one decimal (99.6%, 0.4%) rather than being rounded off."""
-    if p >= 1:
+def pct(p: float, decimals: int = 1, sure: bool = False) -> str:
+    """Percent that reads 100% or 0% only when the result is certain (sure=True: clinch.py
+    proved it can't change, e.g. a clinched playoff spot). Otherwise anything at or rounding to
+    100% shows as >99.9% and anything at or rounding to 0% as <0.1%, since "happened in every
+    simulation" isn't the same as certain. Values merely close to either end get one decimal
+    (99.6%, 0.4%) rather than being rounded off."""
+    if sure and p >= 1:
         return "100%"
-    if p <= 0:
+    if sure and p <= 0:
         return "0%"
+    if p >= 0.9995:
+        return ">99.9%"
+    if p < 0.0005:
+        return "<0.1%"
     out = f"{p:.{decimals}%}"
-    if out.startswith("100"):
-        return ">99.9%" if p >= 0.9995 else f"{p:.1%}"
-    if float(out[:-1]) == 0:
-        return "<0.1%" if p < 0.0005 else f"{p:.1%}"
+    if out.startswith("100") or float(out[:-1]) == 0:
+        return f"{p:.1%}"
     return out
-
-
-# The same rule for chart tooltips and axis labels (a Vega expression).
-PCT_EXPR = ("datum.{f} >= 1 ? '100%' : datum.{f} <= 0 ? '0%' : "
-            "datum.{f} >= 0.9995 ? '>99.9%' : datum.{f} < 0.0005 ? '<0.1%' : format(datum.{f}, '{fmt}')")
 
 
 def logo_url(team: str) -> str:
@@ -133,13 +132,24 @@ def load_everything(season: int | None, ratings_file_mtime: float = 0.0):
                                   n_obs=0, msg=f"Futures unavailable ({type(exc).__name__}); "
                                                "using season ratings from closing spreads")
     ratings = market.ratings
+    official = odds.fetch_espn_clinches(records)       # ESPN's clinched / eliminated flags
     pulled_at = dt.datetime.now().strftime("%b %d, %I:%M %p")
-    return sched, ratings, spread_ratings, market, vi_auto, vi_msg, records, pulled_at
+    return sched, ratings, spread_ratings, market, vi_auto, vi_msg, records, official, pulled_at
 
 
 @st.cache_data(show_spinner=False, max_entries=50)
 def cached_seeds(sched, picks_key):
     return simulator.current_seeds(sched, dict(picks_key))
+
+
+@st.cache_data(show_spinner=False, max_entries=50)
+def cached_certainty(sched, picks_key, official):
+    """What can't change any more (clinched, eliminated, possible pick range) with these picks."""
+    try:
+        seeds = cached_seeds(sched, picks_key)
+    except Exception:   # preseason: nothing to rank yet
+        seeds = None
+    return clinch.certainty(sched, dict(picks_key), official, seeds)
 
 
 @st.cache_data(show_spinner=False, max_entries=20)
@@ -179,7 +189,7 @@ def _scout_altair_theme():
 alt.theme.register("scout", enable=True)(_scout_altair_theme)
 
 try:
-    sched, ratings, spread_ratings, market, vi_auto, vi_msg, records, pulled_at = load_everything(
+    sched, ratings, spread_ratings, market, vi_auto, vi_msg, records, official, pulled_at = load_everything(
         None,   # always the current season
         MARKET_FILE.stat().st_mtime if MARKET_FILE.exists() else 0.0)
 except Exception as exc:
@@ -432,6 +442,7 @@ def build_summary(result: simulator.SimResult) -> pd.DataFrame:
 
 
 summary = build_summary(res)
+cert = cached_certainty(sched, tuple(sorted(ran_picks.items())), official)
 dist = simulator.pick_distribution(res)
 order = summary.team.tolist()
 
@@ -451,6 +462,8 @@ summary["today"] = summary.team.map(dict(zip(live.team, range(1, len(live) + 1))
 SOS_HELP = ("Strength of schedule: combined win % of every opponent on the full schedule, your picks "
             "included. The first draft-order tiebreaker (lower SOS picks earlier).")
 REM_HELP = "Combined win % of the opponents still left to play"
+PLAYOFF_HELP = ("Chance of making the playoffs. 100% / 0% only once clinched or eliminated: official "
+                "clinches come directly from ESPN, plus a check that counts your picks")
 
 
 def html(markup: str):
@@ -465,10 +478,21 @@ def record_cell(rec: str, win_pct: float) -> dict:
     return ss.td(f"<span class='v'>{ss.esc(base)}</span>{sub}", sort=round(win_pct, 4))
 
 
-def pct_cell(value: float) -> dict:
+def pct_cell(value: float, sure: bool = False) -> dict:
+    """sure: a 0% or 100% here is certain (see clinch.py), not just every simulation."""
     if value <= 0:
-        return ss.td("<span class='m'>0%</span>", sort=0)
-    return ss.td(f"<b>{pct(value)}</b>", sort=round(value, 5))
+        return ss.td(f"<span class='m'>{pct(value, sure=sure)}</span>", sort=0 if sure else 1e-6)
+    return ss.td(f"<b>{pct(value, sure=sure)}</b>", sort=round(value, 5))
+
+
+def slot_cell(team: str, lo: int, hi: int, share: float) -> dict:
+    """Chance of a pick in lo..hi, showing 0% / 100% only when it's certain."""
+    return pct_cell(share, clinch.sure_share(cert, team, lo, hi, share))
+
+
+def playoff_cell(team: str, share: float) -> dict:
+    c = cert.set_index("team").loc[team]
+    return pct_cell(share, bool(c.clinched if share >= 1 else c.eliminated if share <= 0 else False))
 
 
 def sos_cell(value: float) -> dict:
@@ -655,8 +679,8 @@ with tab_games:
                     sos_cell(r.sos),
                     avg_pick_cell(r.avg_pick),
                     move_cell(moved),
-                    pct_cell(float(p_slot.get((r.team, i), 0.0))),
-                    pct_cell(r.p_first),
+                    slot_cell(r.team, i, i, float(p_slot.get((r.team, i), 0.0))),
+                    slot_cell(r.team, 1, 1, r.p_first),
                 ])
             html(ss.table(
                 [("#", "Draft slot if the season ended today: non-playoff teams 1–18, current playoff field 19–32 by projected round"), ("Team", ""),
@@ -703,10 +727,10 @@ with tab_odds:
             sos_cell(r.sos),
             sos_cell(r.rem_sos),
             avg_pick_cell(r.avg_pick),
-            pct_cell(r.p_first),
-            pct_cell(r.p_top5),
-            pct_cell(r.p_top10),
-            pct_cell(r.p_playoffs),
+            slot_cell(r.team, 1, 1, r.p_first),
+            slot_cell(r.team, 1, 5, r.p_top5),
+            slot_cell(r.team, 1, 10, r.p_top10),
+            playoff_cell(r.team, r.p_playoffs),
             ss.td(f"{r.avg_wins:.1f}", sort=round(r.avg_wins, 3)),
             ss.td(f"{r.best_pick}–{r.worst_pick}", sort=r.best_pick + r.worst_pick / 100),
         ])
@@ -715,7 +739,7 @@ with tab_odds:
          ("Today", "Pick if the season ended today (playoff field picks 19–32)"), ("Team", ""),
          ("Record", REC_HELP), ("SOS", SOS_HELP), ("Rem. SOS", REM_HELP), ("Avg pick", "Average simulated pick"),
          ("#1 pick", ""), ("Top 5", ""), ("Top 10", ""),
-         ("Playoffs", "Chance of making the playoffs"), ("Proj. wins", "Average simulated wins"),
+         ("Playoffs", PLAYOFF_HELP), ("Proj. wins", "Average simulated wins"),
          ("Range", "Best to worst simulated pick")],
         rows, title="Projected Draft Order",
         subtitle=f"{res.n_sims:,} simulated seasons · {seed_note} · Click a column header to sort",
@@ -726,7 +750,8 @@ with tab_odds:
     st.write("")
     html(ss.band("Pick Distribution", "Chance of landing each draft slot"))
     heat = (
-        alt.Chart(dist).transform_calculate(chance=PCT_EXPR.format(f="prob", fmt=".1%"))
+        alt.Chart(dist.assign(chance=[pct(p, sure=clinch.sure_share(cert, t, k, k, p))
+                                      for t, k, p in zip(dist.team, dist.pick, dist.prob)]))
         .mark_rect(stroke=CHART_BG, strokeWidth=1)
         .encode(
             x=alt.X("pick:O", title="Draft pick", axis=alt.Axis(labelAngle=0, orient="top")),
@@ -737,7 +762,7 @@ with tab_odds:
                                                    else ["#FFFFFF", "#9AA5B8", "#1F2A44"]),
                                             domain=[0, max(0.25, dist.prob.max()) / 2,
                                                     max(0.5, dist.prob.max())]),
-                            legend=alt.Legend(labelExpr=PCT_EXPR.format(f="value", fmt=".0%"))),
+                            legend=alt.Legend(format=".0%")),
             tooltip=[alt.Tooltip("team:N", title="Team"), alt.Tooltip("pick:O", title="Pick"),
                      alt.Tooltip("chance:N", title="Chance")],
         )
@@ -754,11 +779,11 @@ with tab_team:
     html(ss.team_band_css(tp))
     html("<div class='team-band'>" + ss.table(
         [("Team", ""), ("Record", REC_HELP), ("SOS", SOS_HELP), ("Rem. SOS", REM_HELP), ("Avg pick", ""), ("#1 pick", ""), ("Top 5", ""),
-         ("Top 10", ""), ("Playoffs", ""), ("Proj. wins", "")],
+         ("Top 10", ""), ("Playoffs", PLAYOFF_HELP), ("Proj. wins", "")],
         [[ss.team_cell(team, logo_url(team)), record_cell(row.record, row.win_pct),
           sos_cell(row.sos), sos_cell(row.rem_sos),
-          avg_pick_cell(row.avg_pick), pct_cell(row.p_first), pct_cell(row.p_top5),
-          pct_cell(row.p_top10), pct_cell(row.p_playoffs), ss.td(f"<b>{row.avg_wins:.1f}</b>")]],
+          avg_pick_cell(row.avg_pick), slot_cell(team, 1, 1, row.p_first), slot_cell(team, 1, 5, row.p_top5),
+          slot_cell(team, 1, 10, row.p_top10), playoff_cell(team, row.p_playoffs), ss.td(f"<b>{row.avg_wins:.1f}</b>")]],
         title=f"{team} Draft Outlook",
         subtitle=f"{res.n_sims:,} simulated seasons",
         left_cols=(0,),
@@ -767,12 +792,13 @@ with tab_team:
     td_ = (dist.loc[dist.team == team, ["pick", "prob"]].set_index("pick")
            .reindex(range(1, 33), fill_value=0.0).rename_axis("pick").reset_index())
     bars = (
-        alt.Chart(td_).transform_calculate(chance=PCT_EXPR.format(f="prob", fmt=".1%"))
+        alt.Chart(td_.assign(chance=[pct(p, sure=clinch.sure_share(cert, team, k, k, p))
+                                     for k, p in zip(td_.pick, td_.prob)]))
         .mark_bar(color=ss.team_ink_dark(team) if DARK else tp)
         .encode(
             x=alt.X("pick:O", title="Draft pick", axis=alt.Axis(labelAngle=0)),
             y=alt.Y("prob:Q", title="Chance",
-                    axis=alt.Axis(grid=True, labelExpr=PCT_EXPR.format(f="value", fmt=".0%"))),
+                    axis=alt.Axis(grid=True, format=".0%")),
             tooltip=[alt.Tooltip("pick:O", title="Pick"), alt.Tooltip("chance:N", title="Chance")],
         )
         .properties(height=260, title=f"{team} Draft Pick Distribution")
@@ -1090,6 +1116,15 @@ wins is the share of a normal curve above zero:
 | 14 points | {pct(odds.spread_prob(14), 0)} |
 
 Every probability is kept between 1% and 99%, so no simulated game is ever a lock unless you pick it.
+
+**3. 100% and 0% mean certain.** A team can make the playoffs in every simulated season without
+having clinched, so the app shows 100% or 0% only for results that can't change; anything else at
+the edges reads >99.9% or <0.1%. **Clinched and eliminated playoff spots come directly from
+ESPN's official standings flags**{"" if official else " (unavailable right now)"}. On top of that,
+the app runs its own worst-case check that counts your picks: a team has clinched if it still gets in
+after losing every game left while its rivals win all of theirs, and is eliminated if it's still out
+after winning out while its rivals lose out (an end-of-season tie counts against it). The same
+check limits each team's possible draft picks, so a pick it can no longer reach shows 0%.
 """)
         if len(ex):
             g = ex.iloc[0]

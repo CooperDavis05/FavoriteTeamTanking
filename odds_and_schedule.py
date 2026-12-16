@@ -110,6 +110,35 @@ def team_records(sched: pd.DataFrame) -> pd.DataFrame:
     return rec
 
 
+ESPN_STANDINGS_URL = "https://site.api.espn.com/apis/v2/sports/football/nfl/standings"
+
+
+def fetch_espn_clinches(records: pd.DataFrame) -> dict[str, str]:
+    """Official clinch flags from ESPN's standings: team -> 'e' (eliminated), 'x' (playoff
+    spot), 'y' (division), 'z' (first-round bye) or '*' (home field). A flag is kept only when
+    ESPN's W-L-T for that team matches records (played games), so a source that is a game ahead
+    or behind never decides anything. Returns {} if ESPN can't be reached."""
+    try:
+        resp = requests.get(ESPN_STANDINGS_URL, timeout=15)
+        resp.raise_for_status()
+        conferences = resp.json()["children"]
+    except Exception:
+        return {}
+    rec = records.set_index("team")
+    out = {}
+    for conf in conferences:
+        for entry in conf.get("standings", {}).get("entries", []):
+            team = VI_TO_NFLVERSE.get(entry["team"]["abbreviation"], entry["team"]["abbreviation"])
+            stats = {s.get("name"): s.get("value") for s in entry.get("stats", [])}
+            flag = next((s.get("displayValue") for s in entry.get("stats", []) if s.get("name") == "clincher"), None)
+            if not flag or team not in rec.index:
+                continue
+            r = rec.loc[team]
+            if (stats.get("wins"), stats.get("losses"), stats.get("ties") or 0) == (r.wins, r.losses, r.ties):
+                out[team] = str(flag).strip().lower()
+    return out
+
+
 # ---------------------------------------------------------------- live lines
 _CELL_RE = re.compile(r'<td class="game-odds[^"]*"[^>]*>(.*?)</td>', re.S)
 _ML_RE = re.compile(r'class="data-moneyline">\s*([+-]?\d+|EVEN|PK)\s*<', re.I)
