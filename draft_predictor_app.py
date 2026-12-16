@@ -28,19 +28,25 @@ DARK = st.context.theme.type == "dark"     # charts and logos; the tables' color
 
 
 def pct(p: float, decimals: int = 1) -> str:
-    """Percent that only reads 100% when it truly is (it happened in every simulation, e.g. a
-    result your picks lock in). Anything that would merely round up to 100% shows as >99.9%
-    (or 99.9% if it's just under that)."""
+    """Percent that only reads 100% or 0% when it truly is (it happened in every simulation or in
+    none, e.g. a result your picks lock in). Anything that would merely round to 100% shows as
+    >99.9%, and anything that would round to 0% shows as <0.1%; values that are only close to
+    either end get one decimal (99.6%, 0.4%) rather than being rounded off."""
     if p >= 1:
         return "100%"
+    if p <= 0:
+        return "0%"
     out = f"{p:.{decimals}%}"
     if out.startswith("100"):
-        return ">99.9%" if p >= 0.9995 else "99.9%"
+        return ">99.9%" if p >= 0.9995 else f"{p:.1%}"
+    if float(out[:-1]) == 0:
+        return "<0.1%" if p < 0.0005 else f"{p:.1%}"
     return out
 
 
 # The same rule for chart tooltips and axis labels (a Vega expression).
-PCT_EXPR = ("datum.{f} >= 1 ? '100%' : datum.{f} >= 0.9995 ? '>99.9%' : format(datum.{f}, '{fmt}')")
+PCT_EXPR = ("datum.{f} >= 1 ? '100%' : datum.{f} <= 0 ? '0%' : "
+            "datum.{f} >= 0.9995 ? '>99.9%' : datum.{f} < 0.0005 ? '<0.1%' : format(datum.{f}, '{fmt}')")
 
 
 def logo_url(team: str) -> str:
@@ -904,7 +910,7 @@ with tab_lines:
         def odds_txt(p):
             if pd.isna(p):
                 return ss.td("<span class='m'>–</span>", sort=-1)
-            txt = "&lt;1%" if p < 0.005 else ("&gt;99%" if p > 0.995 else pct(p, 0))
+            txt = ss.esc(pct(p, 0))
             return ss.td(txt if 0.005 <= p else f"<span class='m'>{txt}</span>", sort=round(p, 4))
 
         rows = []
