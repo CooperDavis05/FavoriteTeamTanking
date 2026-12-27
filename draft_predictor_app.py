@@ -490,6 +490,19 @@ def slot_cell(team: str, lo: int, hi: int, share: float) -> dict:
     return pct_cell(share, clinch.sure_share(cert, team, lo, hi, share))
 
 
+N_PICKS = clinch.N_PICKS
+
+
+def possible_dist(team: str | None = None) -> pd.DataFrame:
+    """Pick distribution limited to the picks each team can still get (clinch.py's range),
+    with possible picks that never came up in the simulations included at 0 (<0.1%). Picks
+    outside the range are left out, since they can't happen."""
+    c = cert if team is None else cert[cert.team == team]
+    grid = pd.DataFrame([(t, k) for t, lo, hi in zip(c.team, c.best_pick, c.worst_pick)
+                         for k in range(int(lo), int(hi) + 1)], columns=["team", "pick"])
+    return grid.merge(dist, on=["team", "pick"], how="left").fillna({"prob": 0.0})
+
+
 def playoff_cell(team: str, share: float) -> dict:
     c = cert.set_index("team").loc[team]
     return pct_cell(share, bool(c.clinched if share >= 1 else c.eliminated if share <= 0 else False))
@@ -748,13 +761,14 @@ with tab_odds:
     ))
 
     st.write("")
-    html(ss.band("Pick Distribution", "Chance of landing each draft slot"))
+    html(ss.band("Pick Distribution", "Chance of landing each draft slot · only picks each team can still get"))
     heat = (
-        alt.Chart(dist.assign(chance=[pct(p, sure=clinch.sure_share(cert, t, k, k, p))
-                                      for t, k, p in zip(dist.team, dist.pick, dist.prob)]))
+        alt.Chart(possible_dist().assign(chance=lambda d: [pct(p, sure=clinch.sure_share(cert, t, k, k, p))
+                                                     for t, k, p in zip(d.team, d.pick, d.prob)]))
         .mark_rect(stroke=CHART_BG, strokeWidth=1)
         .encode(
-            x=alt.X("pick:O", title="Draft pick", axis=alt.Axis(labelAngle=0, orient="top")),
+            x=alt.X("pick:O", title="Draft pick", scale=alt.Scale(domain=list(range(1, N_PICKS + 1))),
+                    axis=alt.Axis(labelAngle=0, orient="top")),
             y=alt.Y("team:N", sort=order, title=None,
                     axis=alt.Axis(labelOverlap=False, labelFontWeight=700)),
             color=alt.Color("prob:Q", title="Chance",
@@ -789,8 +803,7 @@ with tab_team:
         left_cols=(0,),
     ) + "</div>")
 
-    td_ = (dist.loc[dist.team == team, ["pick", "prob"]].set_index("pick")
-           .reindex(range(1, 33), fill_value=0.0).rename_axis("pick").reset_index())
+    td_ = possible_dist(team)[["pick", "prob"]]
     bars = (
         alt.Chart(td_.assign(chance=[pct(p, sure=clinch.sure_share(cert, team, k, k, p))
                                      for k, p in zip(td_.pick, td_.prob)]))
