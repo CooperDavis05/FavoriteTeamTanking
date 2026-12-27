@@ -772,7 +772,7 @@ with tab_odds:
             y=alt.Y("team:N", sort=order, title=None,
                     axis=alt.Axis(labelOverlap=False, labelFontWeight=700)),
             color=alt.Color("prob:Q", title="Chance",
-                            scale=alt.Scale(range=(["#0E1117", "#3D5A8A", "#A9C4F5"] if DARK
+                            scale=alt.Scale(range=(["#0E1117", "#7A8496", "#FFFFFF"] if DARK
                                                    else ["#FFFFFF", "#9AA5B8", "#1F2A44"]),
                                             domain=[0, max(0.25, dist.prob.max()) / 2,
                                                     max(0.5, dist.prob.max())]),
@@ -807,7 +807,7 @@ with tab_team:
     bars = (
         alt.Chart(td_.assign(chance=[pct(p, sure=clinch.sure_share(cert, team, k, k, p))
                                      for k, p in zip(td_.pick, td_.prob)]))
-        .mark_bar(color=ss.team_ink_dark(team) if DARK else tp)
+        .mark_bar(color="#FFFFFF" if DARK else tp)   # white bars read best on the dark background
         .encode(
             x=alt.X("pick:O", title="Draft pick", axis=alt.Axis(labelAngle=0)),
             y=alt.Y("prob:Q", title="Chance",
